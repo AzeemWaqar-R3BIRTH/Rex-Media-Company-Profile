@@ -492,7 +492,7 @@ export async function patchPdfWithThumbnails(
     });
 
     // Centerpiece Headline & Editorial Lead
-    introPage.drawText('SELECTED CLIENT RESULTS   2024 TO 2026', {
+    introPage.drawText('SELECTED CLIENT RESULTS   2024 TO 2025', {
       x: 48,
       y: 474,
       size: 10,
@@ -631,7 +631,7 @@ export async function patchPdfWithThumbnails(
       font: serviceFont,
       color: rexMintSoft,
     });
-    const introYearMark = '|| 2026';
+    const introYearMark = 'REX MEDIA';
     const introYearW = serviceFont.widthOfTextAtSize(introYearMark, 12);
     introPage.drawText(introYearMark, {
       x: pageW - 48 - introYearW,
@@ -977,7 +977,7 @@ export async function patchPdfWithThumbnails(
           });
           csAnnots.push(pdfDoc.context.register(linkAnnot));
         }
-        const yearMark = '|| 2026';
+        const yearMark = 'REX MEDIA';
         const yearW = serviceFont.widthOfTextAtSize(yearMark, 12);
         csPage.drawText(yearMark, {
           x: pageW - 41 - yearW,
@@ -1283,7 +1283,7 @@ export async function patchPdfWithThumbnails(
         }
       });
 
-      // Footer matching original Rex Media deck ("|| 2026" at bottom-right + clickable handle at bottom-left)
+      // Footer matching Rex Media brand bar (brand mark at bottom-right + clickable handle at bottom-left)
       csPage.drawLine({
         start: { x: marginX, y: 54 },
         end: { x: pageW - marginX, y: 54 },
@@ -1320,7 +1320,7 @@ export async function patchPdfWithThumbnails(
         csAnnots.push(pdfDoc.context.register(linkAnnot));
       }
 
-      const yearMark = '|| 2026';
+      const yearMark = 'REX MEDIA';
       const yearW = serviceFont.widthOfTextAtSize(yearMark, 12);
       csPage.drawText(yearMark, {
         x: pageW - 41 - yearW,
@@ -1757,7 +1757,7 @@ export async function patchPdfWithThumbnails(
         });
       });
 
-      const yearMark = '|| 2026';
+      const yearMark = 'REX MEDIA';
       const yearW = serviceFont.widthOfTextAtSize(yearMark, 12);
       cvPage.drawText(yearMark, {
         x: pageW - 34 - yearW,

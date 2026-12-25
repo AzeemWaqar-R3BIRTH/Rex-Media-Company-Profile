@@ -48,7 +48,7 @@ export interface PdfLinkSlot {
 // White cover masks to remove old photo strips without touching logos or headings
 export const PAGE_REPLACEMENT_MASKS: Record<number, PdfMaskRect[]> = {
   // Page 3: wipe old 5-card strip (including taller Red Supra top-right corner below y=530)
-  // AND wipe old 8 service pills (x=100..742, y=20..182) leaving "Our Services" (y>=195) & "|| 2026" (x>=759) untouched
+  // AND wipe old 8 service pills (x=100..742, y=20..182) leaving "Our Services" (y>=195) untouched
   3: [
     { x: 24, y: 230, width: 616, height: 274 },
     { x: 640, y: 230, width: 185, height: 302 },
@@ -85,7 +85,7 @@ export const PDF_PAGES: PdfPageMeta[] = [
   {
     pageNumber: 1,
     title: 'Cover',
-    section: 'Rex Media 2026',
+    section: 'Rex Media',
     imageUrl: '/assets/deck/page-cover-clean.jpg',
     width: 841.92,
     height: 595.32,

@@ -1,105 +1,23 @@
-import { ArrowRight, Download, ExternalLink, Pencil, Plus, Upload } from 'lucide-react';
+import { ArrowRight, Download, ExternalLink } from 'lucide-react';
 import type { CaseStudyRecord } from '../data/caseStudies';
 import { CollectiveViewsShowcase } from './CollectiveViewsShowcase';
 import {
   calculateStatDelta,
-  getPdfExportCaseStudies,
   isCaseStudyComplete,
 } from '../utils/caseStudyMath';
 
 interface CaseStudiesViewProps {
   studies: CaseStudyRecord[];
-  onEditStudy: (study: CaseStudyRecord) => void;
-  onAddStudy: () => void;
-  onToggleIncludeInPdf: (id: string) => void;
-  onOpenPdfPreview: (studyId: string) => void;
-  onOpenCollectiveViewsSlide: () => void;
-}
-
-function BlurredTemplateFrame({
-  label,
-  stats,
-  onUpload,
-  projectTitle,
-}: {
-  label: string;
-  stats: { posts: string; followers: string; following: string };
-  onUpload: () => void;
-  projectTitle: string;
-}) {
-  return (
-    <div className="relative overflow-hidden rounded-lg bg-[#0c1014] aspect-[1.49/1] w-full flex items-center justify-center">
-      {/* Blurred Instagram profile silhouette matching the exact DX Drift framing */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 select-none p-[8%] blur-[12px] opacity-60 flex flex-col justify-between"
-      >
-        <div className="flex items-center gap-[8%] mt-[4%]">
-          <div className="w-[21%] aspect-square rounded-full bg-white/18 shrink-0" />
-          <div className="flex-1 flex flex-col gap-2.5">
-            <div className="h-3.5 w-[36%] rounded bg-white/25" />
-            <div className="h-2.5 w-[55%] rounded bg-white/12" />
-            <div className="h-7 w-[72%] rounded bg-white/10" />
-            <div className="h-2.5 w-[68%] rounded bg-white/15" />
-            <div className="h-2.5 w-[48%] rounded bg-white/12" />
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3 px-[2%]">
-          <div className="h-7 rounded-md bg-white/14" />
-          <div className="h-7 rounded-md bg-white/14" />
-        </div>
-        <div className="flex items-center justify-between gap-2 px-[2%] pb-[2%]">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="w-[12%] aspect-square rounded-full bg-white/14"
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Sharp statistics frame matching the exact DX Drift visual treatment */}
-      <button
-        type="button"
-        onClick={onUpload}
-        aria-label={`Upload ${projectTitle} ${label} screenshot and statistics`}
-        className="relative z-10 flex flex-col items-center gap-2 rounded-lg border border-white/25 bg-[#0c1014] px-4 py-2.5 text-center text-[#f5f5f5] cursor-pointer transition-colors hover:border-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-      >
-        <div className="flex items-center gap-3 text-xs sm:text-[13px] tabular-nums whitespace-nowrap">
-          <span>
-            <strong className="font-semibold">{stats.posts || '0'}</strong>{' '}
-            <span className="text-white/75">posts</span>
-          </span>
-          <span>
-            <strong className="font-semibold">{stats.followers || '0'}</strong>{' '}
-            <span className="text-white/75">followers</span>
-          </span>
-          <span>
-            <strong className="font-semibold">{stats.following || '0'}</strong>{' '}
-            <span className="text-white/75">following</span>
-          </span>
-        </div>
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white/65">
-          <Upload className="h-3 w-3" aria-hidden="true" />
-          <span>Add screenshot &amp; stats</span>
-        </span>
-      </button>
-    </div>
-  );
+  onOpenPdfPreview?: (studyId: string) => void;
+  onOpenCollectiveViewsSlide?: () => void;
+  includeCollectiveViews?: boolean;
 }
 
 function ContentPerformanceCard({
   study,
-  onEdit,
-  onToggleIncludeInPdf,
-  onOpenPdfPreview,
 }: {
   study: CaseStudyRecord;
-  onEdit: () => void;
-  onToggleIncludeInPdf: () => void;
-  onOpenPdfPreview: () => void;
 }) {
-  const complete = isCaseStudyComplete(study);
   const showcaseUrl = study.showcaseImageUrl || study.afterImageUrl;
 
   return (
@@ -130,39 +48,6 @@ function ContentPerformanceCard({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {complete && (
-            <button
-              type="button"
-              onClick={onToggleIncludeInPdf}
-              aria-pressed={study.includeInPdf}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                study.includeInPdf
-                  ? 'border-[var(--color-rex-teal)] bg-[#EFF6F5] text-[var(--color-rex-teal-deep)]'
-                  : 'border-[var(--color-hairline)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-              }`}
-            >
-              {study.includeInPdf ? 'Included in PDF' : 'Add to PDF'}
-            </button>
-          )}
-          {complete && study.includeInPdf && (
-            <button
-              type="button"
-              onClick={onOpenPdfPreview}
-              className="rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] whitespace-nowrap cursor-pointer hover:border-[var(--color-rex-teal)] hover:text-[var(--color-rex-teal)]"
-            >
-              Preview slide
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onEdit}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] whitespace-nowrap cursor-pointer hover:border-[var(--color-rex-teal)] hover:text-[var(--color-rex-teal)]"
-          >
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Edit</span>
-          </button>
-        </div>
       </div>
 
       {/* Clean profile/reels showcase + Download */}
@@ -195,14 +80,14 @@ function ContentPerformanceCard({
         >
           <img
             src={showcaseUrl}
-            alt={`${study.title} (${study.handle}) Instagram profile showcase`}
+            alt={`${study.title} ${study.handle} Instagram profile showcase`}
             referrerPolicy="no-referrer"
             className="block h-full w-full object-cover"
           />
         </div>
       </div>
 
-      {/* Spotlight Reels metrics row emphasizing 1.9 MILLION VIEWS */}
+      {/* Spotlight Reels metrics row */}
       {study.spotlightMetrics && study.spotlightMetrics.length > 0 && (
         <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[var(--color-hairline)] pt-4 sm:grid-cols-3">
           {study.spotlightMetrics.map((metric) => (
@@ -352,18 +237,9 @@ function ContentPerformanceCard({
 
 function CaseStudyCard({
   study,
-  featured,
-  onEdit,
-  onToggleIncludeInPdf,
-  onOpenPdfPreview,
 }: {
   study: CaseStudyRecord;
-  featured?: boolean;
-  onEdit: () => void;
-  onToggleIncludeInPdf: () => void;
-  onOpenPdfPreview: () => void;
 }) {
-  const complete = isCaseStudyComplete(study);
   const postsDelta = calculateStatDelta(
     study.beforeStats.posts,
     study.afterStats.posts
@@ -407,21 +283,13 @@ function CaseStudyCard({
   return (
     <article
       data-testid={`case-study-${study.id}`}
-      className={`rounded-xl border bg-[var(--color-surface)] p-5 sm:p-6 ${
-        featured
-          ? 'border-[var(--color-rex-teal)]/35 shadow-xs'
-          : 'border-[var(--color-hairline)]'
-      }`}
+      className="rounded-xl border border-[var(--color-rex-teal)]/35 bg-[var(--color-surface)] p-5 sm:p-6 shadow-xs"
     >
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-hairline)] pb-4">
         <div>
           {study.servicesSummary ? (
             <>
-              <h2
-                className={`font-display font-semibold tracking-tight text-[var(--color-ink)] ${
-                  featured ? 'text-2xl sm:text-3xl' : 'text-xl'
-                }`}
-              >
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--color-ink)]">
                 {study.title}
               </h2>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-[var(--color-ink-muted)]">
@@ -445,7 +313,7 @@ function CaseStudyCard({
             <>
               <div className="flex flex-wrap items-center gap-x-3 text-xs text-[var(--color-ink-muted)]">
                 <span>{study.category}</span>
-                <span>{complete ? 'Verified screenshots' : 'Template ready'}</span>
+                <span>Verified case study</span>
                 {study.instagramUrl && (
                   <a
                     href={study.instagramUrl}
@@ -458,11 +326,7 @@ function CaseStudyCard({
                   </a>
                 )}
               </div>
-              <h2
-                className={`mt-1 font-display font-semibold tracking-tight text-[var(--color-ink)] ${
-                  featured ? 'text-2xl sm:text-3xl' : 'text-xl'
-                }`}
-              >
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--color-ink)]">
                 {study.title}
               </h2>
               {study.services && study.services.length > 0 && (
@@ -479,42 +343,9 @@ function CaseStudyCard({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {complete && (
-            <button
-              type="button"
-              onClick={onToggleIncludeInPdf}
-              aria-pressed={study.includeInPdf}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                study.includeInPdf
-                  ? 'border-[var(--color-rex-teal)] bg-[#EFF6F5] text-[var(--color-rex-teal-deep)]'
-                  : 'border-[var(--color-hairline)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-              }`}
-            >
-              {study.includeInPdf ? 'Included in PDF' : 'Add to PDF'}
-            </button>
-          )}
-          {complete && study.includeInPdf && (
-            <button
-              type="button"
-              onClick={onOpenPdfPreview}
-              className="rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] whitespace-nowrap cursor-pointer hover:border-[var(--color-rex-teal)] hover:text-[var(--color-rex-teal)]"
-            >
-              Preview slide
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onEdit}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] whitespace-nowrap cursor-pointer hover:border-[var(--color-rex-teal)] hover:text-[var(--color-rex-teal)]"
-          >
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{complete ? 'Edit' : 'Add screenshot'}</span>
-          </button>
-        </div>
       </div>
 
-      {/* Heading directly above each screenshot pair + identical Before/After visual treatment */}
+      {/* Before and After Instagram comparison */}
       <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
@@ -539,23 +370,16 @@ function CaseStudyCard({
             )}
           </div>
 
-          {study.beforeImageUrl ? (
-            <div className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}>
-              <img
-                src={study.beforeImageUrl}
-                alt={`${study.title} Instagram profile before ${study.beforeStats.posts} posts ${study.beforeStats.followers} followers${showFollowing ? ` ${study.beforeStats.following} following` : ''}`}
-                referrerPolicy="no-referrer"
-                className="block h-full w-full object-cover"
-              />
-            </div>
-          ) : (
-            <BlurredTemplateFrame
-              label="Before"
-              stats={study.beforeStats}
-              onUpload={onEdit}
-              projectTitle={study.title}
+          <div
+            className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}
+          >
+            <img
+              src={study.beforeImageUrl}
+              alt={`${study.title} Instagram profile before ${study.beforeStats.posts} posts ${study.beforeStats.followers} followers${showFollowing ? ` ${study.beforeStats.following} following` : ''}`}
+              referrerPolicy="no-referrer"
+              className="block h-full w-full object-cover"
             />
-          )}
+          </div>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -581,27 +405,20 @@ function CaseStudyCard({
             )}
           </div>
 
-          {study.afterImageUrl ? (
-            <div className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}>
-              <img
-                src={study.afterImageUrl}
-                alt={`${study.title} Instagram profile after ${study.afterStats.posts} posts ${study.afterStats.followers} followers${showFollowing ? ` ${study.afterStats.following} following` : ''}`}
-                referrerPolicy="no-referrer"
-                className="block h-full w-full object-cover"
-              />
-            </div>
-          ) : (
-            <BlurredTemplateFrame
-              label="After"
-              stats={study.afterStats}
-              onUpload={onEdit}
-              projectTitle={study.title}
+          <div
+            className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}
+          >
+            <img
+              src={study.afterImageUrl}
+              alt={`${study.title} Instagram profile after ${study.afterStats.posts} posts ${study.afterStats.followers} followers${showFollowing ? ` ${study.afterStats.following} following` : ''}`}
+              referrerPolicy="no-referrer"
+              className="block h-full w-full object-cover"
             />
-          )}
+          </div>
         </div>
       </div>
 
-      {/* Clean horizontal KPI delta strip */}
+      {/* Horizontal KPI delta strip */}
       <div
         className={`mt-5 grid grid-cols-1 gap-4 border-t border-[var(--color-hairline)] pt-4 ${
           metrics.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
@@ -635,7 +452,7 @@ function CaseStudyCard({
               </span>
             ) : (
               <span className="text-xs text-[var(--color-ink-muted)]">
-                {complete ? 'Baseline not provided' : 'Add Before and After stats'}
+                Baseline not provided
               </span>
             )}
           </div>
@@ -678,42 +495,29 @@ function CaseStudyCard({
 
 export function CaseStudiesView({
   studies,
-  onEditStudy,
-  onAddStudy,
-  onToggleIncludeInPdf,
-  onOpenPdfPreview,
   onOpenCollectiveViewsSlide,
+  includeCollectiveViews = false,
 }: CaseStudiesViewProps) {
-  const verifiedStudies = studies.filter((s) => s.isBuiltIn || isCaseStudyComplete(s));
-  const verifiedIds = new Set(verifiedStudies.map((s) => s.id));
-  const additionalStudies = studies.filter((s) => !verifiedIds.has(s.id));
-  const pdfReadyCount = getPdfExportCaseStudies(studies).length;
+  const verifiedStudies = studies.filter((s) => isCaseStudyComplete(s));
 
   return (
     <section aria-label="Instagram Case Studies" className="flex flex-col gap-7">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-hairline)] pb-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--color-ink)] text-balance">
-            Case Studies
-          </h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#004643]">
+            Section 04 Case Studies
+          </p>
+          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-ink)] text-balance">
+            Verified Client Growth Case Studies
+          </h2>
           <p className="mt-1 text-sm text-[var(--color-ink-muted)] text-balance">
             Before and After Instagram comparisons showcasing verified client growth and services delivered by Rex Media.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="text-xs font-medium text-[var(--color-ink-muted)] tabular-nums">
-            {studies.length} projects   {pdfReadyCount} in PDF export
-          </span>
-          <button
-            type="button"
-            onClick={onAddStudy}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-rex-teal)] px-3.5 py-2 text-xs font-medium text-[var(--color-rex-cream)] whitespace-nowrap cursor-pointer hover:bg-[var(--color-rex-teal-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-rex-teal)] focus-visible:ring-offset-2"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Add project</span>
-          </button>
-        </div>
+        <span className="text-xs font-medium text-[var(--color-ink-muted)] tabular-nums">
+          {verifiedStudies.length} verified client case studies
+        </span>
       </div>
 
       <div className="flex flex-col gap-6">
@@ -722,49 +526,19 @@ export function CaseStudiesView({
             <ContentPerformanceCard
               key={study.id}
               study={study}
-              onEdit={() => onEditStudy(study)}
-              onToggleIncludeInPdf={() => onToggleIncludeInPdf(study.id)}
-              onOpenPdfPreview={() => onOpenPdfPreview(study.id)}
             />
           ) : (
             <CaseStudyCard
               key={study.id}
               study={study}
-              featured
-              onEdit={() => onEditStudy(study)}
-              onToggleIncludeInPdf={() => onToggleIncludeInPdf(study.id)}
-              onOpenPdfPreview={() => onOpenPdfPreview(study.id)}
             />
           )
         )}
       </div>
 
-      {additionalStudies.length > 0 && (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--color-ink)]">
-              Additional Case Studies
-            </h2>
-            <p className="text-xs text-[var(--color-ink-muted)]">
-              Consistent layout ready for verified screenshots and metrics from your other clients.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-5">
-            {additionalStudies.map((study) => (
-              <CaseStudyCard
-                key={study.id}
-                study={study}
-                onEdit={() => onEditStudy(study)}
-                onToggleIncludeInPdf={() => onToggleIncludeInPdf(study.id)}
-                onOpenPdfPreview={() => onOpenPdfPreview(study.id)}
-              />
-            ))}
-          </div>
-        </div>
+      {includeCollectiveViews && onOpenCollectiveViewsSlide && (
+        <CollectiveViewsShowcase onPreviewSlide={onOpenCollectiveViewsSlide} />
       )}
-
-      <CollectiveViewsShowcase onPreviewSlide={onOpenCollectiveViewsSlide} />
     </section>
   );
 }

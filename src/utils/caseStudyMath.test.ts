@@ -57,7 +57,10 @@ test('only completed and enabled case studies are exported to PDF', () => {
   assert.equal(isCaseStudyComplete(DEFAULT_CASE_STUDIES[2]), true);
   assert.equal(isCaseStudyComplete(DEFAULT_CASE_STUDIES[3]), true);
   assert.equal(isCaseStudyComplete(DEFAULT_CASE_STUDIES[4]), true);
-  assert.equal(isCaseStudyComplete(DEFAULT_CASE_STUDIES[5]), false);
+  assert.equal(
+    isCaseStudyComplete({ ...DEFAULT_CASE_STUDIES[0], beforeImageUrl: '' }),
+    false
+  );
 
   const exportable = getPdfExportCaseStudies(DEFAULT_CASE_STUDIES);
   assert.equal(exportable.length, 5);
