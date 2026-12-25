@@ -1,0 +1,6 @@
+{
+  "name": "Rex Media PDF Link Studio",
+  "description": "Inspect, reorder, and replace Instagram hyperlinks inside the Rex Media Company Profile PDF, and export the updated file.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
