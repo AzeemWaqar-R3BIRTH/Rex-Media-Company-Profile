@@ -58,11 +58,11 @@ export const PAGE_REPLACEMENT_MASKS: Record<number, PdfMaskRect[]> = {
   6: [{ x: 0, y: 150, width: 842, height: 350 }],
 };
 
-// Exact 7 replacement services on Page 3 ("Our Services"), arranged in a balanced 3-2-2 pyramid
+// Exact 8 replacement services on Page 3 ("Our Services"), arranged in a balanced 3-2-3 layout
 export const PAGE_3_SERVICE_PILL_ROWS: string[][] = [
   ['Brand Identity', 'Brand Guidelines', 'Web Development'],
   ['Social Media Management', 'Performance Marketing'],
-  ['SEO/AIO', 'Content Creation'],
+  ['SEO/AIO', 'Content Creation', 'Digital Marketing Strategies'],
 ];
 
 export const CONTACT_PAGE_CONFIG = {
@@ -477,3 +477,53 @@ export const UPDATED_PDF_LINK_SLOTS: PdfLinkSlot[] = [
 export const DEFAULT_SLOT_URLS: string[] = UPDATED_PDF_LINK_SLOTS.map(
   (s) => s.defaultUrl
 );
+
+export interface Page7BrandLogoSlot {
+  id: string;
+  label: string;
+  imageUrl: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export const PAGE_7_EXTRA_BRAND_LOGOS: Page7BrandLogoSlot[] = [
+  {
+    id: 'artokyo-coffee',
+    label: 'ArTokyo Speciality Coffee',
+    imageUrl: '/assets/brands/artokyo-coffee.png',
+    x: 88,
+    y: 38,
+    width: 58,
+    height: 53.3,
+  },
+  {
+    id: 'deep-cafe',
+    label: 'Deep Cafe Ras Al Khaimah',
+    imageUrl: '/assets/brands/deep-cafe.png',
+    x: 162,
+    y: 45,
+    width: 66,
+    height: 41.0,
+  },
+  {
+    id: 'anira-restaurant',
+    label: 'Anira Restaurant',
+    imageUrl: '/assets/brands/anira-restaurant.png',
+    x: 617,
+    y: 54,
+    width: 68,
+    height: 24.6,
+  },
+  {
+    id: 'power-horse',
+    label: 'Power Horse',
+    imageUrl: '/assets/brands/power-horse.png',
+    x: 699,
+    y: 35,
+    width: 43,
+    height: 59.7,
+  },
+];
+

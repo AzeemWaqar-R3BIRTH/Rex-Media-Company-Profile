@@ -4,9 +4,12 @@ import {
   PDFDict,
   PDFDocument,
   PDFName,
+  PDFRawStream,
+  PDFRef,
   PDFString,
   StandardFonts,
   clip,
+  decodePDFRawStream,
   endPath,
   popGraphicsState,
   pushGraphicsState,
@@ -16,6 +19,7 @@ import {
 import {
   CONTACT_PAGE_CONFIG,
   PAGE_3_SERVICE_PILL_ROWS,
+  PAGE_7_EXTRA_BRAND_LOGOS,
   PAGE_REPLACEMENT_MASKS,
   type PdfLinkSlot,
 } from '../data/rexProfile';
@@ -56,6 +60,8 @@ export interface PatchPdfWithThumbnailsOptions {
   coverImageBytes?: Uint8Array;
   /** Optional single non-tiled Contact backdrop JPEG bytes (pre-cleaned email slot) to eliminate viewer grid seams on last page */
   contactImageBytes?: Uint8Array;
+  /** Optional monochrome PNG bytes for additional brand logos on Page 7 */
+  brandLogoImageBytesByUrl?: Record<string, Uint8Array>;
 }
 
 export interface PatchedLinkRecord {
@@ -92,6 +98,45 @@ function wrapPdfLines(
   return lines;
 }
 
+// Rex Media #F0EDE5 warm ivory background for all plain white deck pages
+const IVORY_PAGE_BG = rgb(240 / 255, 237 / 255, 229 / 255);
+const IVORY_PAGE_BG_PDF_OP = '0.941176 0.929412 0.898039 rg';
+
+function recolorLeadingWhiteBackgroundToIvory(
+  pdfDoc: PDFDocument,
+  contentsEntry: unknown
+): boolean {
+  if (contentsEntry instanceof PDFRef) {
+    const obj = pdfDoc.context.lookup(contentsEntry);
+    if (obj instanceof PDFRawStream) {
+      const bytes = decodePDFRawStream(obj).decode();
+      let str = '';
+      for (let i = 0; i < bytes.length; i += 1) {
+        str += String.fromCharCode(bytes[i]);
+      }
+      if (!/\b1 1 1 rg\b/.test(str)) return false;
+      const updatedStr = str.replace(/\b1 1 1 rg\b/, IVORY_PAGE_BG_PDF_OP);
+      const outBytes = new Uint8Array(updatedStr.length);
+      for (let i = 0; i < updatedStr.length; i += 1) {
+        outBytes[i] = updatedStr.charCodeAt(i) & 0xff;
+      }
+      const flated = pdfDoc.context.flateStream(outBytes);
+      pdfDoc.context.assign(contentsEntry, flated);
+      return true;
+    }
+    if (obj instanceof PDFArray) {
+      for (const item of obj.asArray()) {
+        if (recolorLeadingWhiteBackgroundToIvory(pdfDoc, item)) return true;
+      }
+    }
+  } else if (contentsEntry instanceof PDFArray) {
+    for (const item of contentsEntry.asArray()) {
+      if (recolorLeadingWhiteBackgroundToIvory(pdfDoc, item)) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Replaces the embedded thumbnails, clickable /URI hyperlink annotations,
  * Page 3 "Our Services" pill labels, and optionally appends Case Study slides,
@@ -115,6 +160,7 @@ export async function patchPdfWithThumbnails(
     collectiveViewImageBytesByUrl = {},
     coverImageBytes,
     contactImageBytes,
+    brandLogoImageBytesByUrl = {},
   } = options;
   const pdfDoc = await PDFDocument.load(sourceBytes, {
     updateMetadata: false,
@@ -159,7 +205,13 @@ export async function patchPdfWithThumbnails(
     const page = pages[pageNumber - 1];
     if (!page) continue;
 
-    // 1. Cover old photo strip (and old service pills on Page 3) cleanly with white masks
+    // 0. Recolor plain white page backdrop (Pages 3 & 6) to #F0EDE5 ivory
+    recolorLeadingWhiteBackgroundToIvory(
+      pdfDoc,
+      page.node.get(PDFName.of('Contents'))
+    );
+
+    // 1. Cover old photo strip (and old service pills on Page 3) cleanly with #F0EDE5 ivory masks
     const masks = PAGE_REPLACEMENT_MASKS[pageNumber] ?? [];
     for (const mask of masks) {
       page.drawRectangle({
@@ -167,7 +219,7 @@ export async function patchPdfWithThumbnails(
         y: mask.y,
         width: mask.width,
         height: mask.height,
-        color: rgb(1, 1, 1),
+        color: IVORY_PAGE_BG,
         borderWidth: 0,
       });
     }
@@ -257,6 +309,52 @@ export async function patchPdfWithThumbnails(
       }
     }
 
+    // 3b. Draw "Click to Play" subheading centered right above the reels on both Page 3 and Page 6
+    if (pageSlots.length > 0 && (pageNumber === 3 || pageNumber === 6)) {
+      const stripMinX = Math.min(...pageSlots.map((e) => e.slot.rect.x1));
+      const stripMaxX = Math.max(...pageSlots.map((e) => e.slot.rect.x2));
+      const stripMaxY = Math.max(...pageSlots.map((e) => e.slot.rect.y2));
+      const stripCenterX = (stripMinX + stripMaxX) / 2;
+
+      const labelText = 'Click to Play';
+      const labelSize = 12.5;
+      const iconRadius = 6.2;
+      const iconGap = 6;
+      const labelW = serviceBoldFont.widthOfTextAtSize(labelText, labelSize);
+      const totalSubW = iconRadius * 2 + iconGap + labelW;
+      const startX = stripCenterX - totalSubW / 2;
+      const baselineY = stripMaxY + (pageNumber === 3 ? 13 : 14);
+      const iconCenterX = startX + iconRadius;
+      const iconCenterY = baselineY + labelSize * 0.36;
+      const accentTeal = rgb(0, 70 / 255, 67 / 255);
+
+      page.drawCircle({
+        x: iconCenterX,
+        y: iconCenterY,
+        size: iconRadius,
+        color: accentTeal,
+      });
+      const triH = iconRadius * 0.48;
+      const triW = triH * 1.65;
+      const dxL = -triW * 0.35;
+      const dxR = triW * 0.65;
+      page.drawSvgPath(
+        `M ${dxL.toFixed(2)} ${(-triH).toFixed(2)} L ${dxR.toFixed(2)} 0 L ${dxL.toFixed(2)} ${triH.toFixed(2)} Z`,
+        {
+          x: iconCenterX,
+          y: iconCenterY,
+          color: IVORY_PAGE_BG,
+        }
+      );
+      page.drawText(labelText, {
+        x: startX + iconRadius * 2 + iconGap,
+        y: baselineY,
+        size: labelSize,
+        font: serviceBoldFont,
+        color: accentTeal,
+      });
+    }
+
     // 4. On Page 3, draw the 7 updated outlined service pills in a centered 3-2-2 pyramid
     if (pageNumber === 3) {
       const pageWidth = page.getSize().width;
@@ -283,7 +381,7 @@ export async function patchPdfWithThumbnails(
           page.drawSvgPath(path, {
             x: cursorX,
             y: rowBottomY + pillHeight,
-            color: rgb(1, 1, 1),
+            color: IVORY_PAGE_BG,
             borderColor: rgb(0, 0, 0),
             borderWidth: 1,
           });
@@ -305,6 +403,22 @@ export async function patchPdfWithThumbnails(
     }
   }
 
+  // 4b. On Page 7 ("Brands we worked with"), overlay the monochrome PNG partner logos
+  if (pdfDoc.getPageCount() >= 7) {
+    const brandsPage = pdfDoc.getPage(6);
+    for (const logoSlot of PAGE_7_EXTRA_BRAND_LOGOS) {
+      const pngBytes = brandLogoImageBytesByUrl[logoSlot.imageUrl];
+      if (!pngBytes) continue;
+      const embeddedPng = await pdfDoc.embedPng(pngBytes);
+      brandsPage.drawImage(embeddedPng, {
+        x: logoSlot.x,
+        y: logoSlot.y,
+        width: logoSlot.width,
+        height: logoSlot.height,
+      });
+    }
+  }
+
   // Extract source Page 14 Contact so it can be re-appended as the very last page
   const hasSourceContactPage = pdfDoc.getPageCount() >= 14;
   if (hasSourceContactPage) {
@@ -313,7 +427,8 @@ export async function patchPdfWithThumbnails(
 
   // 5. Append Case Studies section heading page (Page 14) + individual Case Study slides (Page 15+)
   if (caseStudies.length > 0) {
-    const logoImg = logoImageBytes ? await pdfDoc.embedJpg(logoImageBytes) : null;
+    const csLogoBytes = ivoryLogoImageBytes ?? logoImageBytes;
+    const logoImg = csLogoBytes ? await pdfDoc.embedJpg(csLogoBytes) : null;
     const embeddedCsByUrl = new Map<
       string,
       Awaited<ReturnType<typeof pdfDoc.embedJpg>>
@@ -400,7 +515,7 @@ export async function patchPdfWithThumbnails(
     });
 
     const leadCopy =
-      'Verified before and after growth, paid performance campaigns, organic SEO, and viral Reels production delivered across automotive, luxury real estate, and personal brands.';
+      'Verified before and after growth, paid performance campaigns, organic SEO, and viral Reels production delivered across a variety of niches.';
     const leadLines = wrapPdfLines(leadCopy, serviceFont, 11.5, 535);
     leadLines.forEach((line, idx) => {
       introPage.drawText(line, {
@@ -528,13 +643,13 @@ export async function patchPdfWithThumbnails(
 
     for (const study of caseStudies) {
       const csPage = pdfDoc.addPage([pageW, pageH]);
-      // Crisp pure white background matching Pages 3 & 6
+      // Crisp #F0EDE5 warm ivory background matching Pages 3, 6 & 20
       csPage.drawRectangle({
         x: 0,
         y: 0,
         width: pageW,
         height: pageH,
-        color: rgb(1, 1, 1),
+        color: IVORY_PAGE_BG,
       });
 
       // Top-left Rex Media logo matching deck identity
@@ -663,7 +778,7 @@ export async function patchPdfWithThumbnails(
             start: { x: colX, y: svcDividerY },
             end: { x: colX + colW, y: svcDividerY },
             thickness: 0.6,
-            color: rgb(0.88, 0.87, 0.84),
+            color: rgb(209 / 255, 203 / 255, 190 / 255),
           });
 
           csPage.drawText('SERVICES PROVIDED BY REX MEDIA', {
@@ -765,7 +880,7 @@ export async function patchPdfWithThumbnails(
             start: { x: colX, y: 242 },
             end: { x: colX + colW, y: 242 },
             thickness: 0.6,
-            color: rgb(0.88, 0.87, 0.84),
+            color: rgb(209 / 255, 203 / 255, 190 / 255),
           });
           csPage.drawText('ADDITIONAL DIGITAL MARKETING SERVICES', {
             x: colX,
@@ -798,7 +913,7 @@ export async function patchPdfWithThumbnails(
           start: { x: 34, y: 150 },
           end: { x: pageW - 34, y: 150 },
           thickness: 0.75,
-          color: rgb(0.88, 0.87, 0.84),
+          color: rgb(209 / 255, 203 / 255, 190 / 255),
         });
 
         const mmMetrics = study.spotlightMetrics ?? [];
@@ -833,7 +948,7 @@ export async function patchPdfWithThumbnails(
           start: { x: 34, y: 54 },
           end: { x: pageW - 34, y: 54 },
           thickness: 0.5,
-          color: rgb(0.9, 0.89, 0.86),
+          color: rgb(209 / 255, 203 / 255, 190 / 255),
         });
         const handleLabel = study.instagramUrl
           ? `${study.handle}   ${study.instagramUrl.replace(/\/$/, '')}`
@@ -1096,7 +1211,7 @@ export async function patchPdfWithThumbnails(
         start: { x: marginX, y: 150 },
         end: { x: pageW - marginX, y: 150 },
         thickness: 0.75,
-        color: rgb(0.88, 0.87, 0.84),
+        color: rgb(209 / 255, 203 / 255, 190 / 255),
       });
 
       // KPI delta summary strip below the screenshots
@@ -1173,7 +1288,7 @@ export async function patchPdfWithThumbnails(
         start: { x: marginX, y: 54 },
         end: { x: pageW - marginX, y: 54 },
         thickness: 0.5,
-        color: rgb(0.9, 0.89, 0.86),
+        color: rgb(209 / 255, 203 / 255, 190 / 255),
       });
 
       const handleLabel = study.instagramUrl

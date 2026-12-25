@@ -4,6 +4,7 @@ import {
   CLEAN_CONTACT_IMAGE_URL,
   CLEAN_COVER_IMAGE_URL,
   CONTACT_PAGE_CONFIG,
+  PAGE_7_EXTRA_BRAND_LOGOS,
   PDF_PAGES,
   SOURCE_PDF_URL,
   UPDATED_PDF_FILENAME,
@@ -374,6 +375,19 @@ export default function App() {
         })
       );
 
+      const brandLogoImageBytesByUrl: Record<string, Uint8Array> = {};
+      await Promise.all(
+        PAGE_7_EXTRA_BRAND_LOGOS.map(async (logoSlot) => {
+          const imgRes = await fetch(logoSlot.imageUrl);
+          if (!imgRes.ok) {
+            throw new Error(`Could not load brand logo ${logoSlot.imageUrl}`);
+          }
+          brandLogoImageBytesByUrl[logoSlot.imageUrl] = new Uint8Array(
+            await imgRes.arrayBuffer()
+          );
+        })
+      );
+
       const updatedBytes = await patchPdfWithThumbnails({
         sourceBytes,
         slots: UPDATED_PDF_LINK_SLOTS,
@@ -389,6 +403,7 @@ export default function App() {
         collectiveViewImageBytesByUrl,
         coverImageBytes,
         contactImageBytes,
+        brandLogoImageBytesByUrl,
       });
 
       const verified = await readPdfHyperlinks(updatedBytes);

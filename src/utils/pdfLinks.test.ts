@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   PAGE_3_SERVICE_PILL_ROWS,
+  PAGE_7_EXTRA_BRAND_LOGOS,
   UPDATED_PDF_LINK_SLOTS,
 } from '../data/rexProfile';
 import {
@@ -130,7 +131,7 @@ test('patchPdfWithThumbnails embeds all 11 thumbnails and exact URI links on Pag
   );
 });
 
-test('PAGE_3_SERVICE_PILL_ROWS contains exactly the 7 requested services', () => {
+test('PAGE_3_SERVICE_PILL_ROWS contains all 8 requested services', () => {
   const flat = PAGE_3_SERVICE_PILL_ROWS.flat();
   assert.deepEqual(flat, [
     'Brand Identity',
@@ -140,6 +141,7 @@ test('PAGE_3_SERVICE_PILL_ROWS contains exactly the 7 requested services', () =>
     'Performance Marketing',
     'SEO/AIO',
     'Content Creation',
+    'Digital Marketing Strategies',
   ]);
 });
 
@@ -184,6 +186,13 @@ test('patchPdfWithThumbnails puts Case Studies intro on P14, DX Drift..REHAN.JAP
     }
   }
 
+  const brandLogoImageBytesByUrl: Record<string, Uint8Array> = {};
+  for (const logoSlot of PAGE_7_EXTRA_BRAND_LOGOS) {
+    brandLogoImageBytesByUrl[logoSlot.imageUrl] = fs.readFileSync(
+      'public' + logoSlot.imageUrl
+    );
+  }
+
   const outBytes = await patchPdfWithThumbnails({
     sourceBytes,
     slots: UPDATED_PDF_LINK_SLOTS,
@@ -207,6 +216,7 @@ test('patchPdfWithThumbnails puts Case Studies intro on P14, DX Drift..REHAN.JAP
     collectiveViewImageBytesByUrl,
     coverImageBytes: fs.readFileSync('public/assets/deck/page-cover-clean.jpg'),
     contactImageBytes: fs.readFileSync('public/assets/deck/page-contact-clean.jpg'),
+    brandLogoImageBytesByUrl,
   });
 
   const doc = await PDFDocument.load(outBytes);
