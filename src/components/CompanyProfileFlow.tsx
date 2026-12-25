@@ -11,7 +11,6 @@ import {
 import {
   CONTACT_PAGE_CONFIG,
   PAGE_3_SERVICE_PILL_ROWS,
-  PAGE_7_EXTRA_BRAND_LOGOS,
   UPDATED_PDF_LINK_SLOTS,
 } from '../data/rexProfile';
 import type { CaseStudyRecord } from '../data/caseStudies';
@@ -380,29 +379,6 @@ export function CompanyProfileFlow({
               alt="Brands We Worked With"
               className="w-full object-contain"
             />
-          </div>
-
-          <div className="rounded-xl border border-[#E2DFD9] bg-[#FAF8F2] p-5 sm:p-6">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#004643]">
-              Monochrome Brand Marks
-            </h3>
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {PAGE_7_EXTRA_BRAND_LOGOS.map((brand) => (
-                <div
-                  key={brand.id}
-                  className="flex flex-col items-center justify-center rounded-lg border border-[#E2DFD9] bg-white p-4 text-center"
-                >
-                  <img
-                    src={brand.imageUrl}
-                    alt={brand.label}
-                    className="h-14 w-auto object-contain"
-                  />
-                  <span className="mt-2.5 text-xs font-medium text-[#525D5B]">
-                    {brand.label}
-                  </span>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 
