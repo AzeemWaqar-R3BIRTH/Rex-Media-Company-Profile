@@ -52,6 +52,10 @@ export interface PatchPdfWithThumbnailsOptions {
   collectiveViewsReels?: CollectiveReelEntry[];
   /** Map from collective reel image URL to raw JPEG bytes */
   collectiveViewImageBytesByUrl?: Record<string, Uint8Array>;
+  /** Optional single non-tiled Cover backdrop JPEG bytes to eliminate viewer grid seams on Page 1 */
+  coverImageBytes?: Uint8Array;
+  /** Optional single non-tiled Contact backdrop JPEG bytes (pre-cleaned email slot) to eliminate viewer grid seams on last page */
+  contactImageBytes?: Uint8Array;
 }
 
 export interface PatchedLinkRecord {
@@ -109,10 +113,27 @@ export async function patchPdfWithThumbnails(
     caseStudyImageBytesByUrl = {},
     collectiveViewsReels = [],
     collectiveViewImageBytesByUrl = {},
+    coverImageBytes,
+    contactImageBytes,
   } = options;
   const pdfDoc = await PDFDocument.load(sourceBytes, {
     updateMetadata: false,
   });
+
+  // Replace Canva's multi-tile raster Cover (Page 1) with a single seamless image when available
+  if (coverImageBytes && pdfDoc.getPageCount() >= 1) {
+    const coverImg = await pdfDoc.embedJpg(coverImageBytes);
+    const oldCover = pdfDoc.getPage(0);
+    const { width: p1W, height: p1H } = oldCover.getSize();
+    const cleanCover = pdfDoc.insertPage(0, [p1W, p1H]);
+    cleanCover.drawImage(coverImg, {
+      x: 0,
+      y: 0,
+      width: p1W,
+      height: p1H,
+    });
+    pdfDoc.removePage(1);
+  }
 
   const pages = pdfDoc.getPages();
   if (serviceFontBytes || serviceBoldFontBytes) {
@@ -263,7 +284,7 @@ export async function patchPdfWithThumbnails(
     pdfDoc.removePage(13);
   }
 
-  // 5. Append Case Study pages (Page 14+: DX Drift and any additional enabled completed projects)
+  // 5. Append Case Studies section heading page (Page 14) + individual Case Study slides (Page 15+)
   if (caseStudies.length > 0) {
     const logoImg = logoImageBytes ? await pdfDoc.embedJpg(logoImageBytes) : null;
     const embeddedCsByUrl = new Map<
@@ -276,6 +297,207 @@ export async function patchPdfWithThumbnails(
 
     const pageW = 842;
     const pageH = 595;
+
+    // 5a. Dedicated Case Studies Section Heading Page (matches Rex Media #004643 / #F0EDE5 Cover palette)
+    const introPage = pdfDoc.addPage([pageW, pageH]);
+    const rexTeal = rgb(0, 70 / 255, 67 / 255);
+    const rexTealCard = rgb(0, 56 / 255, 53 / 255);
+    const rexTealWatermark = rgb(10 / 255, 84 / 255, 80 / 255);
+    const rexTealRule = rgb(24 / 255, 92 / 255, 88 / 255);
+    const rexIvory = rgb(240 / 255, 237 / 255, 229 / 255);
+    const rexMintSoft = rgb(184 / 255, 214 / 255, 211 / 255);
+    const rexLeadText = rgb(217 / 255, 234 / 255, 232 / 255);
+
+    introPage.drawRectangle({
+      x: 0,
+      y: 0,
+      width: pageW,
+      height: pageH,
+      color: rexTeal,
+    });
+
+    // Architectural chapter numeral watermark in muted teal (vector, zero raster seams)
+    introPage.drawText('02', {
+      x: 540,
+      y: 356,
+      size: 215,
+      font: serviceBoldFont,
+      color: rexTealWatermark,
+    });
+
+    // Top bar
+    introPage.drawText('SECTION 02  ·  CLIENT PORTFOLIO', {
+      x: 48,
+      y: 544,
+      size: 9.5,
+      font: serviceBoldFont,
+      color: rexMintSoft,
+    });
+    const brandRight = 'REX MEDIA  ·  COMPANY PROFILE';
+    const brandRightW = serviceFont.widthOfTextAtSize(brandRight, 9.5);
+    introPage.drawText(brandRight, {
+      x: pageW - 48 - brandRightW,
+      y: 544,
+      size: 9.5,
+      font: serviceFont,
+      color: rexMintSoft,
+    });
+    introPage.drawLine({
+      start: { x: 48, y: 526 },
+      end: { x: pageW - 48, y: 526 },
+      thickness: 0.75,
+      color: rexTealRule,
+    });
+
+    // Centerpiece Headline & Editorial Lead
+    introPage.drawText('SELECTED CLIENT RESULTS  ·  2024–2026', {
+      x: 48,
+      y: 474,
+      size: 10,
+      font: serviceBoldFont,
+      color: rexMintSoft,
+    });
+    introPage.drawText('Case Studies', {
+      x: 48,
+      y: 414,
+      size: 54,
+      font: serviceBoldFont,
+      color: rexIvory,
+    });
+    introPage.drawRectangle({
+      x: 48,
+      y: 392,
+      width: 68,
+      height: 2.5,
+      color: rexIvory,
+    });
+
+    const leadCopy =
+      'Verified before-and-after growth, paid performance campaigns, organic SEO architecture, and viral Reels production delivered across automotive, luxury real estate, and personal brands.';
+    const leadLines = wrapPdfLines(leadCopy, serviceFont, 11.5, 535);
+    leadLines.forEach((line, idx) => {
+      introPage.drawText(line, {
+        x: 48,
+        y: 364 - idx * 16,
+        size: 11.5,
+        font: serviceFont,
+        color: rexLeadText,
+      });
+    });
+
+    // 3x2 Structured Index Strip of Case Studies + Collective Views
+    const introCards: { num: string; pageTag: string; title: string; meta: string }[] =
+      caseStudies.slice(0, 5).map((s, idx) => {
+        let meta = `${s.category} · ${s.handle}`;
+        if (s.id === 'dx-drift') {
+          meta = `Automotive · ${s.beforeStats.followers} \u2192 ${s.afterStats.followers} Followers`;
+        } else if (s.id === '101-premium-properties') {
+          meta = `Real Estate · ${s.beforeStats.followers} \u2192 ${s.afterStats.followers} Followers`;
+        } else if (s.id === 'ihorkamchatnyi') {
+          meta = `Personal Branding · 0 \u2192 ${s.afterStats.followers} Followers`;
+        } else if (s.id === 'magicalmost') {
+          meta = 'Reels Production · 1.9M & 214K Pinned';
+        } else if (s.id === 'rehan-japakboy') {
+          meta = `Consultancy · ${s.afterStats.followers} Followers`;
+        }
+        return {
+          num: String(idx + 1).padStart(2, '0'),
+          pageTag: `P${15 + idx}`,
+          title: s.title,
+          meta,
+        };
+      });
+
+    if (collectiveViewsReels.length > 0) {
+      const calc = calculateCollectiveViews(collectiveViewsReels);
+      if (calc.qualifyingSorted.length > 0) {
+        introCards.push({
+          num: String(introCards.length + 1).padStart(2, '0'),
+          pageTag: `P${15 + caseStudies.length}`,
+          title: 'Collective Views (2024–2025)',
+          meta: `${calc.formattedTotal} Verified Views · ${calc.qualifyingCount} Reels`,
+        });
+      }
+    }
+
+    const cardCols = 3;
+    const cardW = 238;
+    const cardH = 76;
+    const gapX = 16;
+    const gapY = 14;
+    const gridTopY = 278;
+
+    introCards.forEach((card, idx) => {
+      const col = idx % cardCols;
+      const row = Math.floor(idx / cardCols);
+      const cx = 48 + col * (cardW + gapX);
+      const cy = gridTopY - (row + 1) * cardH - row * gapY;
+
+      introPage.drawRectangle({
+        x: cx,
+        y: cy,
+        width: cardW,
+        height: cardH,
+        color: rexTealCard,
+        borderColor: rexTealRule,
+        borderWidth: 0.75,
+      });
+
+      introPage.drawText(card.num, {
+        x: cx + 14,
+        y: cy + cardH - 20,
+        size: 8.5,
+        font: serviceBoldFont,
+        color: rexMintSoft,
+      });
+      const ptW = serviceFont.widthOfTextAtSize(card.pageTag, 8.2);
+      introPage.drawText(card.pageTag, {
+        x: cx + cardW - 14 - ptW,
+        y: cy + cardH - 20,
+        size: 8.2,
+        font: serviceFont,
+        color: rgb(124 / 255, 168 / 255, 163 / 255),
+      });
+
+      introPage.drawText(card.title, {
+        x: cx + 14,
+        y: cy + cardH - 40,
+        size: 11.5,
+        font: serviceBoldFont,
+        color: rexIvory,
+      });
+      introPage.drawText(card.meta, {
+        x: cx + 14,
+        y: cy + 14,
+        size: 8.4,
+        font: serviceFont,
+        color: rexLeadText,
+      });
+    });
+
+    // Footer matching Rex Media deck
+    introPage.drawLine({
+      start: { x: 48, y: 56 },
+      end: { x: pageW - 48, y: 56 },
+      thickness: 0.65,
+      color: rexTealRule,
+    });
+    introPage.drawText('@rexmedia.ae', {
+      x: 48,
+      y: 30,
+      size: 10,
+      font: serviceFont,
+      color: rexMintSoft,
+    });
+    const introYearMark = '|| 2026';
+    const introYearW = serviceFont.widthOfTextAtSize(introYearMark, 12);
+    introPage.drawText(introYearMark, {
+      x: pageW - 48 - introYearW,
+      y: 30,
+      size: 12,
+      font: serviceFont,
+      color: rexIvory,
+    });
 
     for (const study of caseStudies) {
       const csPage = pdfDoc.addPage([pageW, pageH]);
@@ -391,9 +613,8 @@ export async function patchPdfWithThumbnails(
           });
 
           let textY = 463;
-          const paraFontSize = 8.1;
-          const lineStep = 10.6;
-          // Render the first two cohesive narrative paragraphs for clean editorial balance above the divider
+          const paraFontSize = 8.4;
+          const lineStep = 11.4;
           const pdfParagraphs = study.narrativeParagraphs.slice(0, 2);
           for (const para of pdfParagraphs) {
             const lines = wrapPdfLines(para, serviceFont, paraFontSize, colW);
@@ -410,7 +631,7 @@ export async function patchPdfWithThumbnails(
             textY -= 4;
           }
 
-          const svcDividerY = Math.min(textY + 2, 342);
+          const svcDividerY = Math.max(textY - 4, 342);
           csPage.drawLine({
             start: { x: colX, y: svcDividerY },
             end: { x: colX + colW, y: svcDividerY },
@@ -420,22 +641,22 @@ export async function patchPdfWithThumbnails(
 
           csPage.drawText('SERVICES PROVIDED BY REX MEDIA', {
             x: colX,
-            y: svcDividerY - 14,
+            y: svcDividerY - 16,
             size: 8.8,
             font: serviceBoldFont,
             color: rgb(0.02, 0.227, 0.22),
           });
 
-          let svcY = svcDividerY - 28;
+          let svcY = svcDividerY - 32;
           (study.services ?? []).forEach((svc) => {
             csPage.drawText(`•  ${svc}`, {
               x: colX + 2,
               y: svcY,
-              size: 8.3,
+              size: 8.4,
               font: serviceFont,
               color: rgb(0.09, 0.11, 0.11),
             });
-            svcY -= 12.2;
+            svcY -= 12.8;
           });
         } else {
           // 1. Highlight box emphasizing 1.9 MILLION VIEWS
@@ -655,7 +876,15 @@ export async function patchPdfWithThumbnails(
       } else if (hasServices && study.services) {
         const prefix = 'Services provided: ';
         const listText = study.services.join('  ·  ');
-        const svcSize = 10.8;
+        let svcSize = 10.6;
+        while (
+          svcSize > 8.2 &&
+          serviceBoldFont.widthOfTextAtSize(prefix, svcSize) +
+            serviceFont.widthOfTextAtSize(listText, svcSize) >
+            pageW - 76
+        ) {
+          svcSize -= 0.2;
+        }
         const prefixW = serviceBoldFont.widthOfTextAtSize(prefix, svcSize);
         const listW = serviceFont.widthOfTextAtSize(listText, svcSize);
         const startX = (pageW - (prefixW + listW)) / 2;
@@ -783,7 +1012,7 @@ export async function patchPdfWithThumbnails(
         color: rgb(0.88, 0.87, 0.84),
       });
 
-      // Three-column KPI delta summary strip below the screenshots
+      // KPI delta summary strip below the screenshots
       const statDefs = [
         {
           label: 'Posts',
@@ -795,14 +1024,18 @@ export async function patchPdfWithThumbnails(
           before: study.beforeStats.followers,
           after: study.afterStats.followers,
         },
-        {
-          label: 'Following',
-          before: study.beforeStats.following,
-          after: study.afterStats.following,
-        },
+        ...(!study.hideFollowingStat
+          ? [
+              {
+                label: 'Following',
+                before: study.beforeStats.following,
+                after: study.afterStats.following,
+              },
+            ]
+          : []),
       ];
 
-      const colW = (pageW - marginX * 2) / 3;
+      const colW = (pageW - marginX * 2) / statDefs.length;
       statDefs.forEach((stat, idx) => {
         const cx = marginX + idx * colW;
         csPage.drawText(stat.label, {
@@ -1092,24 +1325,8 @@ export async function patchPdfWithThumbnails(
         color: darkTeal,
       });
 
-      // Right Collage Wall (x: 336..808, y: 86..522):
-      // 9 ascending reel cards arranged in 4 staggered editorial columns scaling from 22.6K (#1) up to 1.9M (#9)
-      const collageSlots: { x: number; y: number; w: number; h: number }[] = [
-        // Column 1 (smallest tier, 3 stacked)
-        { x: 338, y: 390, w: 84, h: 130 }, // #1 · 22.6K
-        { x: 336, y: 240, w: 86, h: 134 }, // #2 · 28K
-        { x: 338, y: 88, w: 88, h: 136 }, // #3 · 76.2K
-        // Column 2 (mid tier, staggered vertically)
-        { x: 434, y: 326, w: 108, h: 168 }, // #4 · 98.9K
-        { x: 432, y: 112, w: 112, h: 174 }, // #5 · 104K
-        // Column 3 (high tier, counter-staggered)
-        { x: 554, y: 336, w: 116, h: 180 }, // #6 · 214K
-        { x: 552, y: 94, w: 120, h: 186 }, // #7 · 521K
-        // Column 4 (hero tier, largest frames)
-        { x: 682, y: 318, w: 124, h: 194 }, // #8 · 772K
-        { x: 678, y: 86, w: 130, h: 204 }, // #9 · 1.9M
-      ];
-
+      // Right Proof Specimen Wall (x: 342..808, y: 86..520):
+      // Shows ONLY the tight view-count stat crops from every screenshot in clean ascending tiers
       const embeddedCvByUrl = new Map<
         string,
         Awaited<ReturnType<typeof pdfDoc.embedJpg>>
@@ -1118,58 +1335,99 @@ export async function patchPdfWithThumbnails(
         embeddedCvByUrl.set(url, await pdfDoc.embedJpg(bytes));
       }
 
-      for (let i = 0; i < calc.qualifyingSorted.length; i += 1) {
-        const reel = calc.qualifyingSorted[i];
-        const frame = collageSlots[i];
-        if (!frame) continue;
-        const isTopHero = i === calc.qualifyingSorted.length - 1;
+      cvPage.drawText('VERIFIED VIEW-COUNT SNAPSHOTS  ·  ASCENDING (22.6K \u2192 1.9M)', {
+        x: 342,
+        y: 509,
+        size: 8.4,
+        font: serviceBoldFont,
+        color: darkTeal,
+      });
+      const orderNote = '01 lowest qualifying · 09 highest';
+      const orderNoteW = serviceFont.widthOfTextAtSize(orderNote, 7.6);
+      cvPage.drawText(orderNote, {
+        x: 808 - orderNoteW,
+        y: 509,
+        size: 7.6,
+        font: serviceFont,
+        color: inkMuted,
+      });
 
-        // Soft ambient shadow behind card
+      const shortLabels = [
+        'Magical Most',
+        'Automotive Reel',
+        'Automotive Reel',
+        'Magical Most',
+        'Automotive Reel',
+        'Magical Most · Pinned',
+        'Rex Media Automotive',
+        'Automotive Duo',
+        'Magical Most · Viral Pin',
+      ];
+
+      // Standard specimen slots for #01–#08
+      const specimenSlots: { x: number; y: number; w: number; h: number; imgH: number }[] = [
+        // Row 1 (#01–#03): 3 cards across 466pt (148*3 + 11*2 = 466)
+        { x: 342, y: 408, w: 148, h: 86, imgH: 60 },
+        { x: 501, y: 408, w: 148, h: 86, imgH: 60 },
+        { x: 660, y: 408, w: 148, h: 86, imgH: 60 },
+        // Row 2 (#04–#06): 3 cards
+        { x: 342, y: 306, w: 148, h: 88, imgH: 62 },
+        { x: 501, y: 306, w: 148, h: 88, imgH: 62 },
+        { x: 660, y: 306, w: 148, h: 88, imgH: 62 },
+        // Row 3 (#07–#08): 2 wider cards (226*2 + 14 = 466)
+        { x: 342, y: 184, w: 226, h: 108, imgH: 80 },
+        { x: 582, y: 184, w: 226, h: 108, imgH: 80 },
+      ];
+
+      for (let i = 0; i < Math.min(8, calc.qualifyingSorted.length); i += 1) {
+        const reel = calc.qualifyingSorted[i];
+        const slot = specimenSlots[i];
+        if (!slot) continue;
+
+        // Soft drop shadow + clean #FAF8F2 specimen card
         cvPage.drawRectangle({
-          x: frame.x + 2.5,
-          y: frame.y - 2.5,
-          width: frame.w,
-          height: frame.h,
+          x: slot.x + 1.5,
+          y: slot.y - 1.5,
+          width: slot.w,
+          height: slot.h,
           color: rgb(0, 42 / 255, 40 / 255),
-          opacity: isTopHero ? 0.2 : 0.12,
+          opacity: 0.08,
+        });
+        cvPage.drawRectangle({
+          x: slot.x,
+          y: slot.y,
+          width: slot.w,
+          height: slot.h,
+          color: cardWarm,
+          borderColor: i >= 6 ? darkTeal : borderSand,
+          borderWidth: i >= 6 ? 1 : 0.75,
         });
 
-        // Crisp ivory mat frame + dark teal border on featured hero
+        // Inner dark image frame at top of card
+        const pad = 4;
+        const imgX = slot.x + pad;
+        const imgW = slot.w - pad * 2;
+        const imgY = slot.y + slot.h - pad - slot.imgH;
+        const innerBox = {
+          x1: imgX,
+          y1: imgY,
+          x2: imgX + imgW,
+          y2: imgY + slot.imgH,
+        };
         cvPage.drawRectangle({
-          x: frame.x,
-          y: frame.y,
-          width: frame.w,
-          height: frame.h,
+          x: imgX,
+          y: imgY,
+          width: imgW,
+          height: slot.imgH,
           color: rgb(0.05, 0.06, 0.07),
-          borderColor: isTopHero ? darkTeal : rgb(1, 1, 1),
-          borderWidth: isTopHero ? 2 : 1.5,
         });
 
         const img = embeddedCvByUrl.get(reel.imageUrl);
         if (img) {
-          // Use focalY = 1.0 (bottom anchor) so native bottom-left view counters stay 100% intact
-          const inset = isTopHero ? 2 : 1.5;
-          const innerBox = {
-            x1: frame.x + inset,
-            y1: frame.y + inset,
-            x2: frame.x + frame.w - inset,
-            y2: frame.y + frame.h - inset,
-          };
-          const draw = computeCoverDrawRect(
-            img.width,
-            img.height,
-            innerBox,
-            0.5,
-            1.0
-          );
+          const draw = computeCoverDrawRect(img.width, img.height, innerBox, 0.5, 0.5);
           cvPage.pushOperators(
             pushGraphicsState(),
-            rectangle(
-              innerBox.x1,
-              innerBox.y1,
-              innerBox.x2 - innerBox.x1,
-              innerBox.y2 - innerBox.y1
-            ),
+            rectangle(innerBox.x1, innerBox.y1, imgW, slot.imgH),
             clip(),
             endPath()
           );
@@ -1182,22 +1440,129 @@ export async function patchPdfWithThumbnails(
           cvPage.pushOperators(popGraphicsState());
         }
 
-        // Subtle rank badge at top-left (away from bottom-left Instagram view counter)
+        // Crisp card footer: rank badge + client label (or bold metric on Tier 3)
         const rankStr = String(i + 1).padStart(2, '0');
         cvPage.drawRectangle({
-          x: frame.x + 5,
-          y: frame.y + frame.h - 17,
+          x: slot.x + 5,
+          y: slot.y + 5.5,
+          width: 16,
+          height: 11.5,
+          color: darkTeal,
+        });
+        cvPage.drawText(rankStr, {
+          x: slot.x + 7.5,
+          y: slot.y + 8.5,
+          size: 7,
+          font: serviceBoldFont,
+          color: ivory,
+        });
+
+        const captionText =
+          i >= 6
+            ? `${reel.viewLabel} views  ·  ${shortLabels[i] ?? reel.clientOrSubject}`
+            : shortLabels[i] ?? reel.clientOrSubject;
+        cvPage.drawText(captionText, {
+          x: slot.x + 26,
+          y: slot.y + 8.5,
+          size: i >= 6 ? 8 : 7.4,
+          font: i >= 6 ? serviceBoldFont : serviceFont,
+          color: i >= 6 ? darkTeal : inkBody,
+        });
+      }
+
+      // Row 4 (#09 Hero Card · 1.9M views): full 466pt split showcase card at y: 86..170
+      const heroReel = calc.qualifyingSorted[8];
+      if (heroReel) {
+        const hx = 342;
+        const hy = 86;
+        const hw = 466;
+        const hh = 84;
+
+        cvPage.drawRectangle({
+          x: hx + 2,
+          y: hy - 2,
+          width: hw,
+          height: hh,
+          color: rgb(0, 42 / 255, 40 / 255),
+          opacity: 0.14,
+        });
+        cvPage.drawRectangle({
+          x: hx,
+          y: hy,
+          width: hw,
+          height: hh,
+          color: cardWarm,
+          borderColor: darkTeal,
+          borderWidth: 1.6,
+        });
+
+        // Left proof frame: crisp 1.9M counter crop (175 x 74)
+        const hImgX = hx + 5;
+        const hImgY = hy + 5;
+        const hImgW = 175;
+        const hImgH = 74;
+        const hBox = { x1: hImgX, y1: hImgY, x2: hImgX + hImgW, y2: hImgY + hImgH };
+        cvPage.drawRectangle({
+          x: hImgX,
+          y: hImgY,
+          width: hImgW,
+          height: hImgH,
+          color: rgb(0.05, 0.06, 0.07),
+        });
+        const hImg = embeddedCvByUrl.get(heroReel.imageUrl);
+        if (hImg) {
+          const draw = computeCoverDrawRect(hImg.width, hImg.height, hBox, 0.5, 0.5);
+          cvPage.pushOperators(
+            pushGraphicsState(),
+            rectangle(hImgX, hImgY, hImgW, hImgH),
+            clip(),
+            endPath()
+          );
+          cvPage.drawImage(hImg, {
+            x: draw.x,
+            y: draw.y,
+            width: draw.width,
+            height: draw.height,
+          });
+          cvPage.pushOperators(popGraphicsState());
+        }
+
+        // Right spotlight metadata panel
+        const rx = hx + 194;
+        cvPage.drawRectangle({
+          x: rx,
+          y: hy + 56,
           width: 17,
           height: 12,
           color: darkTeal,
-          opacity: 0.9,
         });
-        cvPage.drawText(rankStr, {
-          x: frame.x + 8,
-          y: frame.y + frame.h - 14,
+        cvPage.drawText('09', {
+          x: rx + 3,
+          y: hy + 59,
           size: 7.2,
           font: serviceBoldFont,
           color: ivory,
+        });
+        cvPage.drawText('#1 TOP PERFORMING FEATURE', {
+          x: rx + 23,
+          y: hy + 59,
+          size: 7.8,
+          font: serviceBoldFont,
+          color: rgb(138 / 255, 97 / 255, 0),
+        });
+        cvPage.drawText('1.9 MILLION VIEWS', {
+          x: rx,
+          y: hy + 34,
+          size: 17,
+          font: serviceBoldFont,
+          color: darkTeal,
+        });
+        cvPage.drawText(`${heroReel.title}  ·  ${heroReel.clientOrSubject}`, {
+          x: rx,
+          y: hy + 16,
+          size: 8.2,
+          font: serviceFont,
+          color: inkBody,
         });
       }
 
@@ -1234,23 +1599,35 @@ export async function patchPdfWithThumbnails(
     }
   }
 
-  // 7. Re-append Contact page as the very last slide (Page 20) with updated email & clickable links
+  // 7. Re-append Contact page as the very last slide (Page 21) with zero tile seams, updated email & clickable links
   if (hasSourceContactPage) {
-    const contactSourceDoc = await PDFDocument.load(sourceBytes, {
-      updateMetadata: false,
-    });
-    const [contactPage] = await pdfDoc.copyPages(contactSourceDoc, [13]);
-    pdfDoc.addPage(contactPage);
+    let contactPage;
+    if (contactImageBytes) {
+      const contactImg = await pdfDoc.embedJpg(contactImageBytes);
+      contactPage = pdfDoc.addPage([841.92, 595.32]);
+      contactPage.drawImage(contactImg, {
+        x: 0,
+        y: 0,
+        width: 841.92,
+        height: 595.32,
+      });
+    } else {
+      const contactSourceDoc = await PDFDocument.load(sourceBytes, {
+        updateMetadata: false,
+      });
+      [contactPage] = await pdfDoc.copyPages(contactSourceDoc, [13]);
+      pdfDoc.addPage(contactPage);
 
-    // Mask previous Gmail address cleanly using the exact slide background #004443
-    contactPage.drawRectangle({
-      x: 344,
-      y: 180,
-      width: 194,
-      height: 26,
-      color: rgb(0, 68 / 255, 67 / 255),
-      borderWidth: 0,
-    });
+      // Mask previous Gmail address cleanly using #004643
+      contactPage.drawRectangle({
+        x: 344,
+        y: 180,
+        width: 194,
+        height: 26,
+        color: rgb(0, 70 / 255, 67 / 255),
+        borderWidth: 0,
+      });
+    }
 
     // Draw contact@rexmedia.ae in matching ivory next to the mail icon
     contactPage.drawText(CONTACT_PAGE_CONFIG.email, {

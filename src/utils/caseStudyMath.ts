@@ -60,13 +60,14 @@ export function isCaseStudyComplete(study: CaseStudyRecord): boolean {
     return imgUrl.trim().length > 0 && study.title.trim().length > 0;
   }
 
+  const requiresFollowing = !study.hideFollowingStat;
   const hasStats =
     study.beforeStats.posts.trim().length > 0 &&
     study.beforeStats.followers.trim().length > 0 &&
-    study.beforeStats.following.trim().length > 0 &&
+    (!requiresFollowing || study.beforeStats.following.trim().length > 0) &&
     study.afterStats.posts.trim().length > 0 &&
     study.afterStats.followers.trim().length > 0 &&
-    study.afterStats.following.trim().length > 0;
+    (!requiresFollowing || study.afterStats.following.trim().length > 0);
 
   const hasImages =
     study.beforeImageUrl.trim().length > 0 &&

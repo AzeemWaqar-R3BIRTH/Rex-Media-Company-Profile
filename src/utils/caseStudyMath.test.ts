@@ -68,9 +68,11 @@ test('only completed and enabled case studies are exported to PDF', () => {
   assert.equal(exportable[4].id, 'rehan-japakboy');
 });
 
-test('calculateStatDelta computes exact 101 Premium Properties growth metrics without fabricating missing Following baseline', () => {
+test('calculateStatDelta computes exact 101 Premium Properties growth metrics with Following hidden', () => {
   const props = DEFAULT_CASE_STUDIES[1];
   assert.equal(props.id, '101-premium-properties');
+  assert.equal(props.hideFollowingStat, true);
+  assert.equal(isCaseStudyComplete(props), true);
 
   const posts = calculateStatDelta(props.beforeStats.posts, props.afterStats.posts);
   const followers = calculateStatDelta(
@@ -160,11 +162,17 @@ test('built-in case studies list the exact Rex Media services provided', () => {
     'Google Ads',
     'SEO',
     'Web Development',
+    'Content Creation',
+    'Social Media Management',
+    'Meta Ads',
   ]);
   assert.deepEqual(DEFAULT_CASE_STUDIES[1].services, [
     'Google Ads',
     'SEO',
     'Web Development',
+    'Content Creation',
+    'Social Media Management',
+    'Meta Ads',
   ]);
   assert.deepEqual(DEFAULT_CASE_STUDIES[2].services, [
     'Personal Branding',
@@ -191,6 +199,11 @@ test('built-in case studies list the exact Rex Media services provided', () => {
   assert.equal(rehan.title, 'REHAN.JAPAKBOY');
   assert.equal(rehan.category, 'PERSONAL BRANDING & SOCIAL MEDIA CONSULTANCY');
   assert.equal(rehan.services?.length, 11);
+  assert.equal(rehan.narrativeParagraphs?.length, 1);
+  assert.equal(
+    rehan.narrativeParagraphs?.[0]?.startsWith('Across strategic planning'),
+    true
+  );
   assert.equal(
     JSON.stringify(rehan).toLowerCase().includes('rehan bhai'),
     false

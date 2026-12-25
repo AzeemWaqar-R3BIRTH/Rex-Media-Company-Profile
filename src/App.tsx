@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import {
+  CLEAN_CONTACT_IMAGE_URL,
+  CLEAN_COVER_IMAGE_URL,
   CONTACT_PAGE_CONFIG,
   PDF_PAGES,
   SOURCE_PDF_URL,
@@ -80,10 +82,16 @@ function loadInitialCaseStudies(): CaseStudyRecord[] {
               : item.beforeStats?.followers ?? def.beforeStats.followers;
           return {
             ...item,
+            hideFollowingStat: def.hideFollowingStat,
             layoutVariant: item.layoutVariant ?? def.layoutVariant,
             beforeStats: {
               ...item.beforeStats,
               followers: migratedFollowers,
+              following: def.hideFollowingStat ? def.beforeStats.following : item.beforeStats?.following ?? def.beforeStats.following,
+            },
+            afterStats: {
+              ...item.afterStats,
+              following: def.hideFollowingStat ? def.afterStats.following : item.afterStats?.following ?? def.afterStats.following,
             },
             showcaseImageUrl: item.showcaseImageUrl || def.showcaseImageUrl,
             showcaseAspectRatio: item.showcaseAspectRatio ?? def.showcaseAspectRatio,
@@ -91,16 +99,27 @@ function loadInitialCaseStudies(): CaseStudyRecord[] {
             profileStats: item.profileStats ?? def.profileStats,
             spotlightMetrics: def.spotlightMetrics ?? item.spotlightMetrics,
             narrativeTitle: item.narrativeTitle ?? def.narrativeTitle,
-            narrativeParagraphs: item.narrativeParagraphs?.length
-              ? item.narrativeParagraphs
-              : def.narrativeParagraphs,
+            narrativeParagraphs:
+              item.id === 'rehan-japakboy' &&
+              item.narrativeParagraphs?.[0]?.startsWith('Rex Media partnered')
+                ? def.narrativeParagraphs
+                : item.narrativeParagraphs?.length
+                  ? item.narrativeParagraphs
+                  : def.narrativeParagraphs,
             contentServicesTitle: item.contentServicesTitle ?? def.contentServicesTitle,
             contentServicesSummary: item.contentServicesSummary ?? def.contentServicesSummary,
             contentServices: item.contentServices?.length ? item.contentServices : def.contentServices,
             digitalServicesTitle: item.digitalServicesTitle ?? def.digitalServicesTitle,
             digitalServicesSummary: item.digitalServicesSummary ?? def.digitalServicesSummary,
-            services: item.services?.length ? item.services : def.services,
+            services:
+              (item.id === 'dx-drift' || item.id === '101-premium-properties') &&
+              item.services?.length === 3
+                ? def.services
+                : item.services?.length
+                  ? item.services
+                  : def.services,
             servicesSummary: item.servicesSummary ?? def.servicesSummary,
+            summaryNote: def.summaryNote ?? item.summaryNote,
             beforeImageUrl: item.beforeImageUrl || def.beforeImageUrl,
             afterImageUrl: item.afterImageUrl || def.afterImageUrl,
             rawSourceImageUrl: item.rawSourceImageUrl || def.rawSourceImageUrl,
@@ -313,12 +332,15 @@ export default function App() {
         })
       );
 
-      const [fontRes, boldFontRes, logoRes, ivoryLogoRes] = await Promise.all([
-        fetch('/assets/fonts/LiberationSans-Regular.ttf'),
-        fetch('/assets/fonts/LiberationSans-Bold.ttf'),
-        fetch(REX_LOGO_DARK_URL),
-        fetch('/assets/case-studies/rex-logo-ivory.jpg'),
-      ]);
+      const [fontRes, boldFontRes, logoRes, ivoryLogoRes, coverRes, contactRes] =
+        await Promise.all([
+          fetch('/assets/fonts/LiberationSans-Regular.ttf'),
+          fetch('/assets/fonts/LiberationSans-Bold.ttf'),
+          fetch(REX_LOGO_DARK_URL),
+          fetch('/assets/case-studies/rex-logo-ivory.jpg'),
+          fetch(CLEAN_COVER_IMAGE_URL),
+          fetch(CLEAN_CONTACT_IMAGE_URL),
+        ]);
       const serviceFontBytes = fontRes.ok
         ? await fontRes.arrayBuffer()
         : undefined;
@@ -330,6 +352,12 @@ export default function App() {
         : undefined;
       const ivoryLogoImageBytes = ivoryLogoRes.ok
         ? new Uint8Array(await ivoryLogoRes.arrayBuffer())
+        : undefined;
+      const coverImageBytes = coverRes.ok
+        ? new Uint8Array(await coverRes.arrayBuffer())
+        : undefined;
+      const contactImageBytes = contactRes.ok
+        ? new Uint8Array(await contactRes.arrayBuffer())
         : undefined;
 
       const collectiveViewImageBytesByUrl: Record<string, Uint8Array> = {};
@@ -365,6 +393,8 @@ export default function App() {
         caseStudyImageBytesByUrl,
         collectiveViewsReels: REVIEWED_REEL_RECORDS,
         collectiveViewImageBytesByUrl,
+        coverImageBytes,
+        contactImageBytes,
       });
 
       const verified = await readPdfHyperlinks(updatedBytes);
@@ -511,13 +541,13 @@ export default function App() {
             onOpenPdfPreview={(studyId) => {
               const exportable = getPdfExportCaseStudies(caseStudies);
               const idx = exportable.findIndex((s) => s.id === studyId);
-              const targetPage = idx >= 0 ? Math.min(PDF_PAGES.length - 1, 14 + idx) : 14;
+              const targetPage = idx >= 0 ? Math.min(PDF_PAGES.length - 1, 15 + idx) : 14;
               setActivePageNumber(targetPage);
               setSelectedSlotIndex(null);
               setActiveView('studio');
             }}
             onOpenCollectiveViewsSlide={() => {
-              setActivePageNumber(19);
+              setActivePageNumber(20);
               setSelectedSlotIndex(null);
               setActiveView('studio');
             }}

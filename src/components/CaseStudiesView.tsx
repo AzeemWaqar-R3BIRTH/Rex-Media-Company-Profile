@@ -381,6 +381,8 @@ function CaseStudyCard({
     study.afterStats.following
   );
 
+  const showFollowing = !study.hideFollowingStat;
+
   const metrics = [
     {
       label: 'Posts',
@@ -394,12 +396,16 @@ function CaseStudyCard({
       after: study.afterStats.followers || '—',
       delta: followersDelta,
     },
-    {
-      label: 'Following',
-      before: study.beforeStats.following || '—',
-      after: study.afterStats.following || '—',
-      delta: followingDelta,
-    },
+    ...(showFollowing
+      ? [
+          {
+            label: 'Following',
+            before: study.beforeStats.following || '—',
+            after: study.afterStats.following || '—',
+            delta: followingDelta,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -547,7 +553,7 @@ function CaseStudyCard({
             <div className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}>
               <img
                 src={study.beforeImageUrl}
-                alt={`${study.title} Instagram profile before — ${study.beforeStats.posts} posts, ${study.beforeStats.followers} followers, ${study.beforeStats.following} following`}
+                alt={`${study.title} Instagram profile before — ${study.beforeStats.posts} posts, ${study.beforeStats.followers} followers${showFollowing ? `, ${study.beforeStats.following} following` : ''}`}
                 referrerPolicy="no-referrer"
                 className="block h-full w-full object-cover"
               />
@@ -590,7 +596,7 @@ function CaseStudyCard({
             <div className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}>
               <img
                 src={study.afterImageUrl}
-                alt={`${study.title} Instagram profile after — ${study.afterStats.posts} posts, ${study.afterStats.followers} followers, ${study.afterStats.following} following`}
+                alt={`${study.title} Instagram profile after — ${study.afterStats.posts} posts, ${study.afterStats.followers} followers${showFollowing ? `, ${study.afterStats.following} following` : ''}`}
                 referrerPolicy="no-referrer"
                 className="block h-full w-full object-cover"
               />
@@ -607,7 +613,11 @@ function CaseStudyCard({
       </div>
 
       {/* Clean horizontal KPI delta strip */}
-      <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[var(--color-hairline)] pt-4 sm:grid-cols-3">
+      <div
+        className={`mt-5 grid grid-cols-1 gap-4 border-t border-[var(--color-hairline)] pt-4 ${
+          metrics.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+        }`}
+      >
         {metrics.map((metric) => (
           <div key={metric.label} className="flex flex-col gap-0.5">
             <span className="text-xs text-[var(--color-ink-muted)]">

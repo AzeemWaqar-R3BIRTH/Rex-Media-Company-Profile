@@ -143,7 +143,7 @@ test('PAGE_3_SERVICE_PILL_ROWS contains exactly the 7 requested services', () =>
   ]);
 });
 
-test('patchPdfWithThumbnails puts DX Drift..REHAN.JAPAKBOY on P14-P18, Collective Views on P19, and Contact last on P20 with email & WhatsApp links', async () => {
+test('patchPdfWithThumbnails puts Case Studies intro on P14, DX Drift..REHAN.JAPAKBOY on P15-P19, Collective Views on P20, and seamless Contact last on P21', async () => {
   const { DEFAULT_CASE_STUDIES } = await import('../data/caseStudies');
   const sourceBytes = fs.readFileSync(
     'public/assets/aistudio/Rex_Media_Company_Profile_compressed_c9df246c.pdf'
@@ -205,27 +205,29 @@ test('patchPdfWithThumbnails puts DX Drift..REHAN.JAPAKBOY on P14-P18, Collectiv
     caseStudyImageBytesByUrl,
     collectiveViewsReels: REVIEWED_REEL_RECORDS,
     collectiveViewImageBytesByUrl,
+    coverImageBytes: fs.readFileSync('public/assets/deck/page-cover-clean.jpg'),
+    contactImageBytes: fs.readFileSync('public/assets/deck/page-contact-clean.jpg'),
   });
 
   const doc = await PDFDocument.load(outBytes);
-  assert.equal(doc.getPageCount(), 20);
+  assert.equal(doc.getPageCount(), 21);
 
   const links = await readPdfHyperlinks(outBytes);
   assert.equal(links.length, 19);
-  assert.equal(links[11].pageNumber, 14);
+  assert.equal(links[11].pageNumber, 15);
   assert.equal(links[11].url, 'https://www.instagram.com/dx.drift/');
-  assert.equal(links[12].pageNumber, 15);
+  assert.equal(links[12].pageNumber, 16);
   assert.equal(links[12].url, 'https://www.instagram.com/101premiumproperties/');
-  assert.equal(links[13].pageNumber, 16);
+  assert.equal(links[13].pageNumber, 17);
   assert.equal(links[13].url, 'https://www.instagram.com/ihorkamchatnyi/');
-  assert.equal(links[14].pageNumber, 17);
+  assert.equal(links[14].pageNumber, 18);
   assert.equal(links[14].url, 'https://www.instagram.com/magicalmost/');
-  assert.equal(links[15].pageNumber, 18);
+  assert.equal(links[15].pageNumber, 19);
   assert.equal(links[15].url, 'https://www.instagram.com/rehan.japakboy/');
-  assert.equal(links[16].pageNumber, 20);
+  assert.equal(links[16].pageNumber, 21);
   assert.equal(links[16].url, 'https://www.instagram.com/rexmedia.ae/');
-  assert.equal(links[17].pageNumber, 20);
+  assert.equal(links[17].pageNumber, 21);
   assert.equal(links[17].url, 'mailto:contact@rexmedia.ae');
-  assert.equal(links[18].pageNumber, 20);
+  assert.equal(links[18].pageNumber, 21);
   assert.equal(links[18].url, 'https://wa.me/923161110468');
 });

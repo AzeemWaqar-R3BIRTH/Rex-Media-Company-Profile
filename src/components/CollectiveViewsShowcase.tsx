@@ -63,7 +63,7 @@ export function CollectiveViewsShowcase({
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#004643] px-3.5 py-1.5 text-xs font-medium text-[#F0EDE5] whitespace-nowrap cursor-pointer transition-colors hover:bg-[#003431] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004643] focus-visible:ring-offset-2"
           >
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Preview Page 19 slide</span>
+            <span>Preview Page 20 slide</span>
           </button>
         </div>
       </div>
@@ -114,11 +114,11 @@ export function CollectiveViewsShowcase({
           </div>
         </div>
 
-        {/* Dense, ascending, editorial scattered collage of all 9 qualifying reels */}
+        {/* Clean ascending specimen wall displaying ONLY the cropped view-count stats from every screenshot */}
         <div>
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-xs text-[#48524F]">
             <span className="font-semibold uppercase tracking-[0.1em] text-[#004643]">
-              Performance Wall · Ascending Sequence (22.6K → 1.9M)
+              Verified View-Count Proof · Ascending (22.6K → 1.9M)
             </span>
             <span className="tabular-nums">
               01 lowest qualifying · 09 highest
@@ -129,71 +129,98 @@ export function CollectiveViewsShowcase({
             data-testid="collective-views-collage"
             className="flex flex-col gap-3.5"
           >
-            {/* Top tier (#01–#05): smaller-to-mid qualifying reels scaling 17fr -> 24fr */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-[17fr_18fr_19fr_22fr_24fr] items-end">
-              {calc.qualifyingSorted.slice(0, 5).map((reel, idx) => {
-                const topOffsets = ['0px', '10px', '2px', '12px', '-2px'];
+            {/* Tiers 1 & 2 (#01–#06): 3-column ascending view-count proof badges */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {calc.qualifyingSorted.slice(0, 6).map((reel, idx) => {
                 const rank = String(idx + 1).padStart(2, '0');
                 return (
                   <figure
                     key={reel.id}
-                    style={{ marginBottom: topOffsets[idx] ?? '0px' }}
-                    className="group relative overflow-hidden rounded-md bg-[#0c1014] border-2 border-white shadow-sm"
+                    className="group overflow-hidden rounded-lg border border-[#004643]/20 bg-[#FAF8F2] p-1.5 shadow-xs transition-colors hover:border-[#004643]/45"
                   >
-                    <div className="relative aspect-[0.642] w-full overflow-hidden bg-[#0c1014]">
+                    <div className="relative aspect-[2.3/1] w-full overflow-hidden rounded bg-[#0c1014]">
                       <img
                         src={reel.imageUrl}
-                        alt={`${reel.title} (${reel.viewLabel} views)`}
+                        alt={`${reel.viewLabel} views — ${reel.title}`}
                         referrerPolicy="no-referrer"
-                        className="block h-full w-full object-cover object-bottom transition-transform duration-200 group-hover:scale-[1.02]"
+                        className="block h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-[1.03]"
                       />
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-1.5 top-1.5 rounded bg-[#004643]/92 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#F0EDE5] tabular-nums"
-                      >
+                    </div>
+                    <figcaption className="mt-1.5 flex items-center justify-between gap-2 px-1 pb-0.5 text-[11px]">
+                      <span className="inline-flex items-center rounded bg-[#004643] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#F0EDE5] tabular-nums">
                         {rank}
                       </span>
-                    </div>
+                      <span className="truncate font-medium text-[#242D2B]">
+                        {reel.clientOrSubject}
+                      </span>
+                    </figcaption>
                   </figure>
                 );
               })}
             </div>
 
-            {/* Bottom hero tier (#06–#09): high-performing reels scaling 22fr -> 28fr */}
-            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-[22fr_24fr_26fr_28fr] items-start">
-              {calc.qualifyingSorted.slice(5).map((reel, offsetIdx) => {
-                const idx = offsetIdx + 5;
-                const bottomOffsets = ['6px', '0px', '10px', '-2px'];
-                const isTopHero = idx === calc.qualifyingSorted.length - 1;
-                const rank = String(idx + 1).padStart(2, '0');
+            {/* Tier 3 (#07–#08): High-performer 521K & 772K view-count proofs */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {calc.qualifyingSorted.slice(6, 8).map((reel, offsetIdx) => {
+                const rank = String(offsetIdx + 7).padStart(2, '0');
                 return (
                   <figure
                     key={reel.id}
-                    style={{ marginTop: bottomOffsets[offsetIdx] ?? '0px' }}
-                    className={`group relative overflow-hidden rounded-md bg-[#0c1014] shadow-sm ${
-                      isTopHero
-                        ? 'border-2 border-[#004643] ring-1 ring-[#004643]/40'
-                        : 'border-2 border-white'
-                    }`}
+                    className="group overflow-hidden rounded-lg border border-[#004643]/25 bg-[#FAF8F2] p-2 shadow-xs transition-colors hover:border-[#004643]/55"
                   >
-                    <div className="relative aspect-[0.642] w-full overflow-hidden bg-[#0c1014]">
+                    <div className="relative aspect-[2.45/1] w-full overflow-hidden rounded bg-[#0c1014]">
                       <img
                         src={reel.imageUrl}
-                        alt={`${reel.title} (${reel.viewLabel} views)`}
+                        alt={`${reel.viewLabel} views — ${reel.title}`}
                         referrerPolicy="no-referrer"
-                        className="block h-full w-full object-cover object-bottom transition-transform duration-200 group-hover:scale-[1.02]"
+                        className="block h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-[1.02]"
                       />
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-1.5 top-1.5 rounded bg-[#004643]/92 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#F0EDE5] tabular-nums"
-                      >
-                        {rank}
-                      </span>
                     </div>
+                    <figcaption className="mt-2 flex items-center justify-between gap-2 px-1 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#004643] tabular-nums">
+                        <span className="rounded bg-[#004643] px-1.5 py-0.5 text-[10px] text-[#F0EDE5]">
+                          {rank}
+                        </span>
+                        <span>{reel.viewLabel} views</span>
+                      </span>
+                      <span className="truncate text-[#48524F]">
+                        {reel.title}
+                      </span>
+                    </figcaption>
                   </figure>
                 );
               })}
             </div>
+
+            {/* Tier 4 (#09): Flagship Hero Spotlight for 1.9M views */}
+            {calc.qualifyingSorted[8] && (
+              <figure className="group grid grid-cols-1 overflow-hidden rounded-lg border-2 border-[#004643] bg-[#FAF8F2] p-2 shadow-sm sm:grid-cols-[1.15fr_1fr] sm:items-center sm:gap-4">
+                <div className="relative aspect-[2.3/1] w-full overflow-hidden rounded bg-[#0c1014]">
+                  <img
+                    src={calc.qualifyingSorted[8].imageUrl}
+                    alt={`${calc.qualifyingSorted[8].viewLabel} views — ${calc.qualifyingSorted[8].title}`}
+                    referrerPolicy="no-referrer"
+                    className="block h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-[1.02]"
+                  />
+                </div>
+                <figcaption className="flex flex-col justify-center gap-1 px-2 py-2 sm:py-1">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-[#004643] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#F0EDE5] tabular-nums">
+                      09
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A6100]">
+                      #1 Top Performing Feature
+                    </span>
+                  </div>
+                  <p className="font-mono text-2xl font-bold tracking-tight text-[#004643] tabular-nums">
+                    1.9 MILLION VIEWS
+                  </p>
+                  <p className="text-xs font-medium text-[#242D2B]">
+                    {calc.qualifyingSorted[8].title} · {calc.qualifyingSorted[8].clientOrSubject}
+                  </p>
+                </figcaption>
+              </figure>
+            )}
           </div>
         </div>
       </div>

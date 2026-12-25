@@ -29,13 +29,14 @@ export function PdfStage({
   const quickTabs = [
     { pageNumber: 3, label: 'Page 3 · Reels 1–5', shortLabel: 'P3' },
     { pageNumber: 6, label: 'Page 6 · Reels 6–10 + K', shortLabel: 'P6' },
-    { pageNumber: 14, label: 'P14 · DX Drift', shortLabel: 'P14' },
-    { pageNumber: 15, label: 'P15 · 101 Properties', shortLabel: 'P15' },
-    { pageNumber: 16, label: 'P16 · ihorkamchatnyi', shortLabel: 'P16' },
-    { pageNumber: 17, label: 'P17 · Magical Most', shortLabel: 'P17' },
-    { pageNumber: 18, label: 'P18 · REHAN.JAPAKBOY', shortLabel: 'P18' },
-    { pageNumber: 19, label: 'P19 · 3.74M+ Views', shortLabel: 'P19' },
-    { pageNumber: 20, label: 'P20 · Contact', shortLabel: 'P20' },
+    { pageNumber: 14, label: 'P14 · Case Studies', shortLabel: 'P14' },
+    { pageNumber: 15, label: 'P15 · DX Drift', shortLabel: 'P15' },
+    { pageNumber: 16, label: 'P16 · 101 Properties', shortLabel: 'P16' },
+    { pageNumber: 17, label: 'P17 · ihorkamchatnyi', shortLabel: 'P17' },
+    { pageNumber: 18, label: 'P18 · Magical Most', shortLabel: 'P18' },
+    { pageNumber: 19, label: 'P19 · REHAN.JAPAKBOY', shortLabel: 'P19' },
+    { pageNumber: 20, label: 'P20 · 3.74M+ Views', shortLabel: 'P20' },
+    { pageNumber: 21, label: 'P21 · Contact', shortLabel: 'P21' },
   ];
 
   const isContactPage = page.title === 'Contact';

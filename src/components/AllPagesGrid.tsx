@@ -11,7 +11,7 @@ export function AllPagesGrid({
   activePageNumber,
   onSelectPage,
 }: AllPagesGridProps) {
-  const caseStudyCount = pages.filter((p) => p.title.startsWith('Case Study')).length;
+  const caseStudyCount = pages.filter((p) => p.title.startsWith('Case Study ·')).length;
 
   return (
     <section aria-label={`All ${pages.length} PDF pages`} className="flex flex-col gap-6">

@@ -22,6 +22,7 @@ export interface CaseStudyRecord {
   rawSourceImageUrl?: string;
   includeInPdf: boolean;
   isBuiltIn?: boolean;
+  hideFollowingStat?: boolean;
   layoutVariant?: 'before-after' | 'content-performance';
   showcaseImageUrl?: string;
   showcaseAspectRatio?: string;
@@ -52,7 +53,14 @@ export const DEFAULT_CASE_STUDIES: CaseStudyRecord[] = [
     handle: '@dx.drift',
     instagramUrl: 'https://www.instagram.com/dx.drift/',
     category: 'Automotive & Drift Academy',
-    services: ['Google Ads', 'SEO', 'Web Development'],
+    services: [
+      'Google Ads',
+      'SEO',
+      'Web Development',
+      'Content Creation',
+      'Social Media Management',
+      'Meta Ads',
+    ],
     beforeLabel: 'Before',
     afterLabel: 'After',
     beforeStats: {
@@ -79,26 +87,34 @@ export const DEFAULT_CASE_STUDIES: CaseStudyRecord[] = [
     handle: '@101premiumproperties',
     instagramUrl: 'https://www.instagram.com/101premiumproperties/',
     category: 'Luxury Real Estate',
-    services: ['Google Ads', 'SEO', 'Web Development'],
+    services: [
+      'Google Ads',
+      'SEO',
+      'Web Development',
+      'Content Creation',
+      'Social Media Management',
+      'Meta Ads',
+    ],
     beforeLabel: 'Before',
     afterLabel: 'After',
     beforeStats: {
       posts: '100',
       followers: '24,183',
-      following: '—',
+      following: '',
     },
     afterStats: {
       posts: '353',
       followers: '108K',
-      following: '28',
+      following: '',
     },
     beforeImageUrl: '/assets/case-studies/101-properties-before.jpg',
     afterImageUrl: '/assets/case-studies/101-properties-after.jpg',
     rawSourceImageUrl: '/assets/aistudio/image_dd7b9af9.png',
     includeInPdf: true,
     isBuiltIn: true,
+    hideFollowingStat: true,
     summaryNote:
-      'Before stats show approximate pre-engagement counts (Following count not provided); After stats use the genuine provided Instagram capture with strong blur applied everywhere outside Posts, Followers, and Following.',
+      'Before stats show approximate pre-engagement counts (100 posts, 24,183 followers); After stats use the genuine provided Instagram capture with strong blur applied everywhere outside Posts and Followers.',
   },
   {
     id: 'ihorkamchatnyi',
@@ -256,9 +272,7 @@ export const DEFAULT_CASE_STUDIES: CaseStudyRecord[] = [
     ],
     narrativeTitle: 'Strategic Personal Branding & Execution for REHAN.JAPAKBOY',
     narrativeParagraphs: [
-      'Rex Media partnered with REHAN.JAPAKBOY to elevate an authentic automotive engineering voice into a disciplined, instantly recognizable digital personality. Rather than treating social channels as disconnected uploads, our social media consultancy aligned profile positioning, story highlights, visual identity, and content pillars around what audiences value most from REHAN.JAPAKBOY—hands-on mechanical builds, candid community moments, and relatable on-camera storytelling.',
       'Across strategic planning, creative direction, professional photoshoots, and structured video shoots, Rex Media bridged pre-production ideation through post-production editing and consistent content execution. Every episode, campaign integration, and reels format is crafted to feel approachable and trustworthy while maintaining sponsor-ready production polish across partnerships with automotive and consumer brands such as Toyota, Shell, Knorr, Evee, and ARY Digital.',
-      'By combining disciplined brand positioning with active audience engagement strategies, creative ideation, and reliable execution, Rex Media helped strengthen REHAN.JAPAKBOY’s bond with a 750,000+ cross-platform social media family—turning casual automotive viewers into a loyal community that follows both the personality and the craft.',
     ],
     servicesSummary:
       'Comprehensive personal branding consultancy, creative direction, end-to-end photo and video production, and growth execution tailored for REHAN.JAPAKBOY.',
