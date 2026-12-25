@@ -67,15 +67,15 @@ function BlurredTemplateFrame({
       >
         <div className="flex items-center gap-3 text-xs sm:text-[13px] tabular-nums whitespace-nowrap">
           <span>
-            <strong className="font-semibold">{stats.posts || '—'}</strong>{' '}
+            <strong className="font-semibold">{stats.posts || '0'}</strong>{' '}
             <span className="text-white/75">posts</span>
           </span>
           <span>
-            <strong className="font-semibold">{stats.followers || '—'}</strong>{' '}
+            <strong className="font-semibold">{stats.followers || '0'}</strong>{' '}
             <span className="text-white/75">followers</span>
           </span>
           <span>
-            <strong className="font-semibold">{stats.following || '—'}</strong>{' '}
+            <strong className="font-semibold">{stats.following || '0'}</strong>{' '}
             <span className="text-white/75">following</span>
           </span>
         </div>
@@ -112,23 +112,20 @@ function ContentPerformanceCard({
           <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--color-ink)]">
             {study.title}
           </h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-[var(--color-ink-muted)]">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-[var(--color-ink-muted)]">
             <span className="font-semibold tracking-[0.12em] uppercase text-[var(--color-rex-teal)]">
               {study.category}
             </span>
             {study.instagramUrl && (
-              <>
-                <span aria-hidden="true">·</span>
-                <a
-                  href={study.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap"
-                >
-                  <span>{study.handle}</span>
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                </a>
-              </>
+              <a
+                href={study.instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap"
+              >
+                <span>{study.handle}</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
             )}
           </div>
         </div>
@@ -171,13 +168,12 @@ function ContentPerformanceCard({
       {/* Clean profile/reels showcase + Download */}
       <div className="mt-5 flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-3">
             <span className="font-display text-sm font-semibold text-[var(--color-ink)]">
               {study.title}
             </span>
-            <span aria-hidden="true" className="text-xs text-[var(--color-ink-muted)]">·</span>
             <span className="text-xs font-medium text-[var(--color-rex-teal)]">
-              {study.showcaseCaption ?? 'Instagram Reels & Pinned Performance Showcase'}
+              {study.showcaseCaption ?? 'Instagram Reels and Pinned Performance Showcase'}
             </span>
           </div>
           {showcaseUrl && (
@@ -386,22 +382,22 @@ function CaseStudyCard({
   const metrics = [
     {
       label: 'Posts',
-      before: study.beforeStats.posts || '—',
-      after: study.afterStats.posts || '—',
+      before: study.beforeStats.posts || '0',
+      after: study.afterStats.posts || '0',
       delta: postsDelta,
     },
     {
       label: 'Followers',
-      before: study.beforeStats.followers || '—',
-      after: study.afterStats.followers || '—',
+      before: study.beforeStats.followers || '0',
+      after: study.afterStats.followers || '0',
       delta: followersDelta,
     },
     ...(showFollowing
       ? [
           {
             label: 'Following',
-            before: study.beforeStats.following || '—',
-            after: study.afterStats.following || '—',
+            before: study.beforeStats.following || '0',
+            after: study.afterStats.following || '0',
             delta: followingDelta,
           },
         ]
@@ -428,45 +424,38 @@ function CaseStudyCard({
               >
                 {study.title}
               </h2>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-[var(--color-ink-muted)]">
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-[var(--color-ink-muted)]">
                 <span className="font-semibold tracking-[0.12em] uppercase text-[var(--color-rex-teal)]">
                   {study.category}
                 </span>
                 {study.instagramUrl && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <a
-                      href={study.instagramUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap"
-                    >
-                      <span>{study.handle}</span>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </>
+                  <a
+                    href={study.instagramUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap"
+                  >
+                    <span>{study.handle}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
                 )}
               </div>
             </>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--color-ink-muted)]">
+              <div className="flex flex-wrap items-center gap-x-3 text-xs text-[var(--color-ink-muted)]">
                 <span>{study.category}</span>
-                <span aria-hidden="true">·</span>
                 <span>{complete ? 'Verified screenshots' : 'Template ready'}</span>
                 {study.instagramUrl && (
-                  <>
-                    <span aria-hidden="true" className="hidden sm:inline">·</span>
-                    <a
-                      href={study.instagramUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap"
-                    >
-                      <span>{study.handle}</span>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </>
+                  <a
+                    href={study.instagramUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap"
+                  >
+                    <span>{study.handle}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
                 )}
               </div>
               <h2
@@ -477,11 +466,13 @@ function CaseStudyCard({
                 {study.title}
               </h2>
               {study.services && study.services.length > 0 && (
-                <p className="mt-1.5 text-xs text-[var(--color-ink-muted)]">
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-ink-muted)]">
                   <span className="font-medium text-[var(--color-ink)]">
-                    Services provided:
-                  </span>{' '}
-                  {study.services.join(' · ')}
+                    Services provided
+                  </span>
+                  {study.services.map((svc) => (
+                    <span key={svc}>{svc}</span>
+                  ))}
                 </p>
               )}
             </>
@@ -527,11 +518,10 @@ function CaseStudyCard({
       <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline gap-2.5">
               <span className="font-display text-sm font-semibold text-[var(--color-ink)]">
                 {study.title}
               </span>
-              <span aria-hidden="true" className="text-xs text-[var(--color-ink-muted)]">·</span>
               <span className="text-xs font-medium text-[var(--color-ink-muted)]">
                 {study.beforeLabel ?? 'Before'}
               </span>
@@ -553,7 +543,7 @@ function CaseStudyCard({
             <div className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}>
               <img
                 src={study.beforeImageUrl}
-                alt={`${study.title} Instagram profile before — ${study.beforeStats.posts} posts, ${study.beforeStats.followers} followers${showFollowing ? `, ${study.beforeStats.following} following` : ''}`}
+                alt={`${study.title} Instagram profile before ${study.beforeStats.posts} posts ${study.beforeStats.followers} followers${showFollowing ? ` ${study.beforeStats.following} following` : ''}`}
                 referrerPolicy="no-referrer"
                 className="block h-full w-full object-cover"
               />
@@ -570,11 +560,10 @@ function CaseStudyCard({
 
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline gap-2.5">
               <span className="font-display text-sm font-semibold text-[var(--color-ink)]">
                 {study.title}
               </span>
-              <span aria-hidden="true" className="text-xs text-[var(--color-ink-muted)]">·</span>
               <span className="text-xs font-medium text-[var(--color-rex-teal)]">
                 {study.afterLabel ?? 'After'}
               </span>
@@ -596,7 +585,7 @@ function CaseStudyCard({
             <div className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}>
               <img
                 src={study.afterImageUrl}
-                alt={`${study.title} Instagram profile after — ${study.afterStats.posts} posts, ${study.afterStats.followers} followers${showFollowing ? `, ${study.afterStats.following} following` : ''}`}
+                alt={`${study.title} Instagram profile after ${study.afterStats.posts} posts ${study.afterStats.followers} followers${showFollowing ? ` ${study.afterStats.following} following` : ''}`}
                 referrerPolicy="no-referrer"
                 className="block h-full w-full object-cover"
               />
@@ -642,11 +631,11 @@ function CaseStudyCard({
                 }`}
               >
                 {metric.delta.diffText}
-                {metric.delta.pctText ? ` (${metric.delta.pctText})` : ''}
+                {metric.delta.pctText ? `   ${metric.delta.pctText}` : ''}
               </span>
             ) : (
               <span className="text-xs text-[var(--color-ink-muted)]">
-                {complete ? 'Baseline not provided' : 'Add Before & After stats'}
+                {complete ? 'Baseline not provided' : 'Add Before and After stats'}
               </span>
             )}
           </div>
@@ -714,7 +703,7 @@ export function CaseStudiesView({
 
         <div className="flex flex-wrap items-center gap-4">
           <span className="text-xs font-medium text-[var(--color-ink-muted)] tabular-nums">
-            {studies.length} projects · {pdfReadyCount} in PDF export
+            {studies.length} projects   {pdfReadyCount} in PDF export
           </span>
           <button
             type="button"

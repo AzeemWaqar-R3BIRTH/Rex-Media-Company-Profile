@@ -20,7 +20,7 @@ export function CompareTable({ slots, items, onJumpToSlot }: CompareTableProps) 
     >
       <div className="border-b border-[var(--color-hairline)] pb-4">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--color-ink)]">
-          Thumbnails &amp; Hyperlinks Audit
+          Thumbnails and Hyperlinks Audit
         </h1>
         <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
           Verify every attached thumbnail matches its exact Reel or Post URL on Page 3 and Page 6.
@@ -31,8 +31,8 @@ export function CompareTable({ slots, items, onJumpToSlot }: CompareTableProps) 
         <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--color-hairline)] bg-[#F7F6F3] text-xs font-medium text-[var(--color-ink-muted)]">
-              <th className="py-3 pl-5 pr-3 w-12">#</th>
-              <th className="py-3 px-3 w-64">Thumbnail &amp; Card</th>
+              <th className="py-3 pl-5 pr-3 w-12">No</th>
+              <th className="py-3 px-3 w-64">Thumbnail and Card</th>
               <th className="py-3 px-3 w-36">Slide</th>
               <th className="py-3 px-3">Exported Hyperlink</th>
               <th className="py-3 pl-3 pr-5 w-28">Source</th>
@@ -79,7 +79,7 @@ export function CompareTable({ slots, items, onJumpToSlot }: CompareTableProps) 
                     </button>
                   </td>
                   <td className="py-3 px-3 text-xs text-[var(--color-ink-muted)] tabular-nums align-middle">
-                    Page {slot.pageNumber} · Card {slot.annotIndexOnPage + 1}
+                    Page {slot.pageNumber} Card {slot.annotIndexOnPage + 1}
                   </td>
                   <td className="py-3 px-3 align-middle">
                     {next.isValidHttp ? (
@@ -98,7 +98,7 @@ export function CompareTable({ slots, items, onJumpToSlot }: CompareTableProps) 
                       </span>
                     )}
                     <div className="mt-0.5 max-w-[340px] truncate font-mono text-[11px] text-[var(--color-ink-muted)]">
-                      {item.url || '—'}
+                      {item.url || 'Empty'}
                     </div>
                   </td>
                   <td className="py-3 pl-3 pr-5 text-xs align-middle whitespace-nowrap">

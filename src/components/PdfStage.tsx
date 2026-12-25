@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ExternalLink, Mail, Maximize2, MessageCircle, Phone } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Mail, Maximize2, MessageCircle, Phone, Play } from 'lucide-react';
 import { CONTACT_PAGE_CONFIG, type PdfLinkSlot, type PdfPageMeta } from '../data/rexProfile';
 import {
   formatShortLabel,
@@ -27,16 +27,16 @@ export function PdfStage({
   onToggleLightbox,
 }: PdfStageProps) {
   const quickTabs = [
-    { pageNumber: 3, label: 'Page 3 · Reels 1–5', shortLabel: 'P3' },
-    { pageNumber: 6, label: 'Page 6 · Reels 6–10 + K', shortLabel: 'P6' },
-    { pageNumber: 14, label: 'P14 · Case Studies', shortLabel: 'P14' },
-    { pageNumber: 15, label: 'P15 · DX Drift', shortLabel: 'P15' },
-    { pageNumber: 16, label: 'P16 · 101 Properties', shortLabel: 'P16' },
-    { pageNumber: 17, label: 'P17 · ihorkamchatnyi', shortLabel: 'P17' },
-    { pageNumber: 18, label: 'P18 · Magical Most', shortLabel: 'P18' },
-    { pageNumber: 19, label: 'P19 · REHAN.JAPAKBOY', shortLabel: 'P19' },
-    { pageNumber: 20, label: 'P20 · 3.74M+ Views', shortLabel: 'P20' },
-    { pageNumber: 21, label: 'P21 · Contact', shortLabel: 'P21' },
+    { pageNumber: 3, label: 'Page 3 Reels 1 to 5', shortLabel: 'P3' },
+    { pageNumber: 6, label: 'Page 6 Reels 6 to 10 and K', shortLabel: 'P6' },
+    { pageNumber: 14, label: 'P14 Case Studies', shortLabel: 'P14' },
+    { pageNumber: 15, label: 'P15 DX Drift', shortLabel: 'P15' },
+    { pageNumber: 16, label: 'P16 101 Properties', shortLabel: 'P16' },
+    { pageNumber: 17, label: 'P17 ihorkamchatnyi', shortLabel: 'P17' },
+    { pageNumber: 18, label: 'P18 Magical Most', shortLabel: 'P18' },
+    { pageNumber: 19, label: 'P19 REHAN.JAPAKBOY', shortLabel: 'P19' },
+    { pageNumber: 20, label: 'P20 70.3M+ Views', shortLabel: 'P20' },
+    { pageNumber: 21, label: 'P21 Contact', shortLabel: 'P21' },
   ];
 
   const isContactPage = page.title === 'Contact';
@@ -140,7 +140,7 @@ export function PdfStage({
         >
           <img
             src={page.imageUrl}
-            alt={`Rex Media Company Profile page ${page.pageNumber}: ${page.title}`}
+            alt={`Rex Media Company Profile page ${page.pageNumber} ${page.title}`}
             referrerPolicy="no-referrer"
             className="block h-full w-full select-none object-cover"
           />
@@ -181,6 +181,14 @@ export function PdfStage({
                     objectPosition: `${item.focalX * 100}% ${item.focalY * 100}%`,
                   }}
                 />
+
+                <span
+                  aria-hidden="true"
+                  data-testid={`play-badge-${slot.slotIndex}`}
+                  className="pointer-events-none absolute left-1/2 top-1/2 flex w-[29%] max-w-12 aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-white/90 bg-[#031C1B]/62 text-white shadow-md transition-transform duration-150 group-hover:scale-110 group-hover:bg-[#004643]/85"
+                >
+                  <Play className="ml-[8%] h-[44%] w-[44%] fill-current" />
+                </span>
 
                 <span
                   className={`absolute left-1.5 top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1 font-mono text-[11px] font-medium tabular-nums shadow-sm transition-colors ${
@@ -236,16 +244,15 @@ export function PdfStage({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[var(--color-hairline)] pb-4 text-xs text-[var(--color-ink-muted)]">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-medium text-[var(--color-ink)]">
-            Page {page.pageNumber}: {page.title}
+            Page {page.pageNumber} {page.title}
           </span>
-          <span aria-hidden="true">·</span>
           <span>
             {pageSlots.length > 0
-              ? `${pageSlots.length} embedded thumbnails & links`
+              ? `${pageSlots.length} embedded thumbnails and links`
               : isContactPage
-                ? `${CONTACT_PAGE_CONFIG.email} · mailto & WhatsApp/Call links active`
+                ? `${CONTACT_PAGE_CONFIG.email} mailto and WhatsApp or Call links active`
                 : 'No embedded hyperlinks on this slide'}
           </span>
         </div>

@@ -63,14 +63,10 @@ export function LinkInspector({
       <div className="flex items-start justify-between gap-3 border-b border-[var(--color-hairline)] px-4 py-3.5">
         <div className="min-w-0">
           <h2 className="font-display text-base font-semibold tracking-tight text-[var(--color-ink)]">
-            Thumbnails &amp; Links
+            Thumbnails and Links
           </h2>
           <p className="mt-0.5 text-xs text-[var(--color-ink-muted)] tabular-nums">
-            {summary.validCount} of {summary.totalSlots} valid
-            <span aria-hidden="true"> · </span>
-            P3: {summary.page3Count}
-            <span aria-hidden="true"> · </span>
-            P6: {summary.page6Count} ({summary.keptCount} kept)
+            {summary.validCount} of {summary.totalSlots} valid, P3 {summary.page3Count}, P6 {summary.page6Count} with {summary.keptCount} kept
           </p>
         </div>
         <button
@@ -129,9 +125,8 @@ export function LinkInspector({
                         {item.label}
                       </span>
                     </div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-[var(--color-ink-muted)] tabular-nums">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[var(--color-ink-muted)] tabular-nums">
                       <span>P{slot.pageNumber}</span>
-                      <span aria-hidden="true">·</span>
                       <span
                         className={`font-mono ${
                           !parsedNew.isValidHttp

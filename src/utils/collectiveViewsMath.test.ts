@@ -5,6 +5,7 @@ import {
   COLLECTIVE_VIEWS_HEADLINE,
   COLLECTIVE_VIEWS_MIN_THRESHOLD,
   COLLECTIVE_VIEWS_NDA_DISCLAIMER,
+  COLLECTIVE_VIEWS_PARAGRAPHS,
   REVIEWED_REEL_RECORDS,
 } from '../data/collectiveViews';
 import { calculateCollectiveViews } from './collectiveViewsMath';
@@ -15,11 +16,12 @@ test('calculateCollectiveViews deduplicates identical reels, excludes < 9,000 vi
     COLLECTIVE_VIEWS_MIN_THRESHOLD
   );
 
-  // 9 unique qualifying reels (22.6K through 1.9M)
-  assert.equal(result.qualifyingCount, 9);
-  assert.deepEqual(
-    result.qualifyingSorted.map((r) => r.viewLabel),
-    ['22.6K', '28K', '76.2K', '98.9K', '104K', '214K', '521K', '772K', '1.9M']
+  // 47 unique qualifying reels (22.6K through 32.1M)
+  assert.equal(result.qualifyingCount, 47);
+  assert.equal(result.qualifyingSorted[0].viewLabel, '22.6K');
+  assert.equal(
+    result.qualifyingSorted[result.qualifyingSorted.length - 1].viewLabel,
+    '32.1M'
   );
 
   // Strict ascending verification
@@ -30,18 +32,18 @@ test('calculateCollectiveViews deduplicates identical reels, excludes < 9,000 vi
     );
   }
 
-  // Exact verified sum: 22,600 + 28,000 + 76,200 + 98,900 + 104,000 + 214,000 + 521,000 + 772,000 + 1,900,000
-  assert.equal(result.totalViews, 3_736_700);
-  assert.equal(result.formattedTotal, '3,736,700+');
+  // Exact verified sum across all 47 unique qualifying screenshots
+  assert.equal(result.totalViews, 70_344_400);
+  assert.equal(result.formattedTotal, '70,344,400+');
 
-  // Verify duplicates (214K & 1.9M Reels-tab copies) and sub-threshold reel (2,248) were audited & excluded
+  // Verify duplicates (214K, 1.9M, and 76.2K tight crop) and sub threshold reel (2,248) were audited and excluded
   const duplicates = result.excluded.filter((e) => e.reason === 'duplicate');
   const below = result.excluded.filter((e) => e.reason === 'below-threshold');
-  assert.equal(duplicates.length, 2);
+  assert.equal(duplicates.length, 3);
   assert.equal(below.length, 1);
   assert.equal(below[0].entry.views, 2_248);
 
-  // All 9 qualifying image assets exist on disk
+  // All 47 qualifying image assets exist on disk
   for (const reel of result.qualifyingSorted) {
     assert.ok(
       fs.existsSync('public' + reel.imageUrl),
@@ -51,7 +53,15 @@ test('calculateCollectiveViews deduplicates identical reels, excludes < 9,000 vi
 
   assert.equal(
     COLLECTIVE_VIEWS_HEADLINE,
-    'MILLIONS OF VIEWS. REAL CREATIVE IMPACT.'
+    'MILLIONS OF VIEWS REAL CREATIVE IMPACT'
   );
-  assert.ok(COLLECTIVE_VIEWS_NDA_DISCLAIMER.includes('Non-Disclosure Agreements'));
+  assert.ok(COLLECTIVE_VIEWS_NDA_DISCLAIMER.includes('Non Disclosure Agreements'));
+
+  const combinedCopy = [
+    COLLECTIVE_VIEWS_HEADLINE,
+    ...COLLECTIVE_VIEWS_PARAGRAPHS,
+    COLLECTIVE_VIEWS_NDA_DISCLAIMER,
+  ].join(' ');
+  assert.equal(/[—–·():/]/.test(combinedCopy), false);
+  assert.equal(/[a-z]-[a-z]/i.test(combinedCopy), false);
 });

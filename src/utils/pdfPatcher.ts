@@ -209,6 +209,33 @@ export async function patchPdfWithThumbnails(
           width: draw.width,
           height: draw.height,
         });
+
+        // Centered play button badge on each reel card
+        const cx = box.x1 + boxW / 2;
+        const cy = box.y1 + boxH / 2;
+        const radius = Math.min(boxW, boxH) * 0.145;
+        page.drawCircle({
+          x: cx,
+          y: cy,
+          size: radius,
+          color: rgb(3 / 255, 28 / 255, 27 / 255),
+          opacity: 0.62,
+          borderColor: rgb(1, 1, 1),
+          borderWidth: 1.4,
+          borderOpacity: 0.92,
+        });
+        const triH = radius * 0.45;
+        const triW = triH * 1.65;
+        const dxLeft = -triW * 0.36;
+        const dxRight = triW * 0.64;
+        const playTriangleSvg = `M ${dxLeft.toFixed(2)} ${(-triH).toFixed(2)} L ${dxRight.toFixed(2)} 0 L ${dxLeft.toFixed(2)} ${triH.toFixed(2)} Z`;
+        page.drawSvgPath(playTriangleSvg, {
+          x: cx,
+          y: cy,
+          color: rgb(1, 1, 1),
+          opacity: 0.96,
+        });
+
         page.pushOperators(popGraphicsState());
       }
 
@@ -326,14 +353,14 @@ export async function patchPdfWithThumbnails(
     });
 
     // Top bar
-    introPage.drawText('SECTION 02  ·  CLIENT PORTFOLIO', {
+    introPage.drawText('SECTION 02   CLIENT PORTFOLIO', {
       x: 48,
       y: 544,
       size: 9.5,
       font: serviceBoldFont,
       color: rexMintSoft,
     });
-    const brandRight = 'REX MEDIA  ·  COMPANY PROFILE';
+    const brandRight = 'REX MEDIA   COMPANY PROFILE';
     const brandRightW = serviceFont.widthOfTextAtSize(brandRight, 9.5);
     introPage.drawText(brandRight, {
       x: pageW - 48 - brandRightW,
@@ -350,7 +377,7 @@ export async function patchPdfWithThumbnails(
     });
 
     // Centerpiece Headline & Editorial Lead
-    introPage.drawText('SELECTED CLIENT RESULTS  ·  2024–2026', {
+    introPage.drawText('SELECTED CLIENT RESULTS   2024 TO 2026', {
       x: 48,
       y: 474,
       size: 10,
@@ -373,7 +400,7 @@ export async function patchPdfWithThumbnails(
     });
 
     const leadCopy =
-      'Verified before-and-after growth, paid performance campaigns, organic SEO architecture, and viral Reels production delivered across automotive, luxury real estate, and personal brands.';
+      'Verified before and after growth, paid performance campaigns, organic SEO, and viral Reels production delivered across automotive, luxury real estate, and personal brands.';
     const leadLines = wrapPdfLines(leadCopy, serviceFont, 11.5, 535);
     leadLines.forEach((line, idx) => {
       introPage.drawText(line, {
@@ -388,17 +415,17 @@ export async function patchPdfWithThumbnails(
     // 3x2 Structured Index Strip of Case Studies + Collective Views
     const introCards: { num: string; pageTag: string; title: string; meta: string }[] =
       caseStudies.slice(0, 5).map((s, idx) => {
-        let meta = `${s.category} · ${s.handle}`;
+        let meta = `${s.category}  ${s.handle}`;
         if (s.id === 'dx-drift') {
-          meta = `Automotive · ${s.beforeStats.followers} \u2192 ${s.afterStats.followers} Followers`;
+          meta = `Automotive   ${s.beforeStats.followers} to ${s.afterStats.followers} Followers`;
         } else if (s.id === '101-premium-properties') {
-          meta = `Real Estate · ${s.beforeStats.followers} \u2192 ${s.afterStats.followers} Followers`;
+          meta = `Real Estate   ${s.beforeStats.followers} to ${s.afterStats.followers} Followers`;
         } else if (s.id === 'ihorkamchatnyi') {
-          meta = `Personal Branding · 0 \u2192 ${s.afterStats.followers} Followers`;
+          meta = `Personal Branding   0 to ${s.afterStats.followers} Followers`;
         } else if (s.id === 'magicalmost') {
-          meta = 'Reels Production · 1.9M & 214K Pinned';
+          meta = 'Reels Production   1.9M and 214K Pinned';
         } else if (s.id === 'rehan-japakboy') {
-          meta = `Consultancy · ${s.afterStats.followers} Followers`;
+          meta = `Consultancy   ${s.afterStats.followers} Followers`;
         }
         return {
           num: String(idx + 1).padStart(2, '0'),
@@ -414,8 +441,8 @@ export async function patchPdfWithThumbnails(
         introCards.push({
           num: String(introCards.length + 1).padStart(2, '0'),
           pageTag: `P${15 + caseStudies.length}`,
-          title: 'Collective Views (2024–2025)',
-          meta: `${calc.formattedTotal} Verified Views · ${calc.qualifyingCount} Reels`,
+          title: 'Collective Views 2024 to 2025',
+          meta: `${calc.formattedTotal} Verified Views   ${calc.qualifyingCount} Reels`,
         });
       }
     }
@@ -604,7 +631,7 @@ export async function patchPdfWithThumbnails(
         );
 
         if (hasNarrative && study.narrativeParagraphs) {
-          csPage.drawText('PERSONAL BRANDING & CONSULTANCY OVERVIEW', {
+          csPage.drawText('PERSONAL BRANDING AND CONSULTANCY OVERVIEW', {
             x: colX,
             y: 477,
             size: 8.8,
@@ -649,8 +676,15 @@ export async function patchPdfWithThumbnails(
 
           let svcY = svcDividerY - 32;
           (study.services ?? []).forEach((svc) => {
-            csPage.drawText(`•  ${svc}`, {
+            csPage.drawRectangle({
               x: colX + 2,
+              y: svcY + 1.8,
+              width: 2.8,
+              height: 2.8,
+              color: rgb(0.02, 0.227, 0.22),
+            });
+            csPage.drawText(svc, {
+              x: colX + 10,
               y: svcY,
               size: 8.4,
               font: serviceFont,
@@ -669,21 +703,21 @@ export async function patchPdfWithThumbnails(
             borderColor: rgb(0.83, 0.65, 0.17),
             borderWidth: 0.9,
           });
-          csPage.drawText('PINNED REEL SPOTLIGHT  ·  1.9 MILLION VIEWS', {
+          csPage.drawText('PINNED REEL SPOTLIGHT   1.9 MILLION VIEWS', {
             x: colX + 12,
             y: 468,
             size: 8.5,
             font: serviceBoldFont,
             color: rgb(0.54, 0.38, 0.0),
           });
-          csPage.drawText('1.9M Views (Pinned)  ·  214K Views (Pinned)', {
+          csPage.drawText('1.9M Views Pinned   214K Views Pinned', {
             x: colX + 12,
             y: 451,
             size: 11.2,
             font: serviceBoldFont,
             color: rgb(0.02, 0.227, 0.22),
           });
-          csPage.drawText('154 posts  ·  178K followers  ·  1,901 following', {
+          csPage.drawText('154 posts   178K followers   1,901 following', {
             x: colX + 12,
             y: 433,
             size: 9.2,
@@ -699,7 +733,7 @@ export async function patchPdfWithThumbnails(
             font: serviceBoldFont,
             color: rgb(0.02, 0.227, 0.22),
           });
-          csPage.drawText('Rex Media led creative ideas, planning, production & execution:', {
+          csPage.drawText('Rex Media led creative ideas, planning, production and execution', {
             x: colX,
             y: 384,
             size: 8.6,
@@ -710,8 +744,15 @@ export async function patchPdfWithThumbnails(
           const contentItems = study.contentServices ?? [];
           contentItems.forEach((svc, idx) => {
             const itemY = 366 - idx * 14.5;
-            csPage.drawText(`•  ${svc}`, {
+            csPage.drawRectangle({
               x: colX + 2,
+              y: itemY + 1.8,
+              width: 2.8,
+              height: 2.8,
+              color: rgb(0.02, 0.227, 0.22),
+            });
+            csPage.drawText(svc, {
+              x: colX + 10,
               y: itemY,
               size: 8.8,
               font: serviceFont,
@@ -735,8 +776,15 @@ export async function patchPdfWithThumbnails(
           });
           (study.services ?? []).forEach((svc, idx) => {
             const itemY = 207 - idx * 15;
-            csPage.drawText(`•  ${svc}`, {
+            csPage.drawRectangle({
               x: colX + 2,
+              y: itemY + 1.8,
+              width: 2.8,
+              height: 2.8,
+              color: rgb(0.02, 0.227, 0.22),
+            });
+            csPage.drawText(svc, {
+              x: colX + 10,
               y: itemY,
               size: 8.9,
               font: serviceFont,
@@ -788,7 +836,7 @@ export async function patchPdfWithThumbnails(
           color: rgb(0.9, 0.89, 0.86),
         });
         const handleLabel = study.instagramUrl
-          ? `${study.handle}  ·  ${study.instagramUrl.replace(/\/$/, '')}`
+          ? `${study.handle}   ${study.instagramUrl.replace(/\/$/, '')}`
           : study.handle;
         csPage.drawText(handleLabel, {
           x: 34,
@@ -842,28 +890,48 @@ export async function patchPdfWithThumbnails(
       });
 
       if (hasServicesSummary && study.services) {
-        const prefix = 'Services Provided by Rex Media: ';
-        const listText = study.services.join('  ·  ');
+        const prefix = 'Services Provided by Rex Media';
+        const gap = 14;
         const svcSize = 9.6;
         const prefixW = serviceBoldFont.widthOfTextAtSize(prefix, svcSize);
-        const listW = serviceFont.widthOfTextAtSize(listText, svcSize);
-        const startX = (pageW - (prefixW + listW)) / 2;
+        const itemWidths = study.services.map((s) =>
+          serviceFont.widthOfTextAtSize(s, svcSize)
+        );
+        const totalW =
+          prefixW +
+          10 +
+          itemWidths.reduce((sum, w) => sum + w, 0) +
+          gap * (study.services.length - 1);
+        let cursorX = (pageW - totalW) / 2;
         csPage.drawText(prefix, {
-          x: startX,
+          x: cursorX,
           y: 470,
           size: svcSize,
           font: serviceBoldFont,
           color: rgb(0.078, 0.098, 0.094),
         });
-        csPage.drawText(listText, {
-          x: startX + prefixW,
-          y: 470,
-          size: svcSize,
-          font: serviceFont,
-          color: rgb(0.22, 0.26, 0.25),
+        cursorX += prefixW + 10;
+        study.services.forEach((svc, idx) => {
+          csPage.drawText(svc, {
+            x: cursorX,
+            y: 470,
+            size: svcSize,
+            font: serviceFont,
+            color: rgb(0.22, 0.26, 0.25),
+          });
+          cursorX += itemWidths[idx];
+          if (idx < study.services!.length - 1) {
+            csPage.drawLine({
+              start: { x: cursorX + gap / 2, y: 469.5 },
+              end: { x: cursorX + gap / 2, y: 477 },
+              thickness: 0.55,
+              color: rgb(0.76, 0.79, 0.78),
+            });
+            cursorX += gap;
+          }
         });
         const summaryText =
-          'Building personal brand authority, digital presence, online visibility, and lead-generation infrastructure.';
+          'Building personal brand authority, digital presence, online visibility, and lead generation infrastructure.';
         const sumSize = 8.9;
         const sumW = serviceFont.widthOfTextAtSize(summaryText, sumSize);
         csPage.drawText(summaryText, {
@@ -874,33 +942,52 @@ export async function patchPdfWithThumbnails(
           color: rgb(0.38, 0.42, 0.41),
         });
       } else if (hasServices && study.services) {
-        const prefix = 'Services provided: ';
-        const listText = study.services.join('  ·  ');
+        const prefix = 'Services provided';
+        const gap = 14;
         let svcSize = 10.6;
-        while (
-          svcSize > 8.2 &&
-          serviceBoldFont.widthOfTextAtSize(prefix, svcSize) +
-            serviceFont.widthOfTextAtSize(listText, svcSize) >
-            pageW - 76
-        ) {
+        const calcTotalW = (sz: number) => {
+          const pw = serviceBoldFont.widthOfTextAtSize(prefix, sz);
+          const iw = study.services!.reduce(
+            (sum, s) => sum + serviceFont.widthOfTextAtSize(s, sz),
+            0
+          );
+          return pw + 10 + iw + gap * (study.services!.length - 1);
+        };
+        while (svcSize > 8.2 && calcTotalW(svcSize) > pageW - 76) {
           svcSize -= 0.2;
         }
         const prefixW = serviceBoldFont.widthOfTextAtSize(prefix, svcSize);
-        const listW = serviceFont.widthOfTextAtSize(listText, svcSize);
-        const startX = (pageW - (prefixW + listW)) / 2;
+        const itemWidths = study.services.map((s) =>
+          serviceFont.widthOfTextAtSize(s, svcSize)
+        );
+        const totalW = calcTotalW(svcSize);
+        let cursorX = (pageW - totalW) / 2;
         csPage.drawText(prefix, {
-          x: startX,
+          x: cursorX,
           y: 459,
           size: svcSize,
           font: serviceBoldFont,
           color: rgb(0.02, 0.227, 0.22),
         });
-        csPage.drawText(listText, {
-          x: startX + prefixW,
-          y: 459,
-          size: svcSize,
-          font: serviceFont,
-          color: rgb(0.18, 0.22, 0.21),
+        cursorX += prefixW + 10;
+        study.services.forEach((svc, idx) => {
+          csPage.drawText(svc, {
+            x: cursorX,
+            y: 459,
+            size: svcSize,
+            font: serviceFont,
+            color: rgb(0.18, 0.22, 0.21),
+          });
+          cursorX += itemWidths[idx];
+          if (idx < study.services!.length - 1) {
+            csPage.drawLine({
+              start: { x: cursorX + gap / 2, y: 458.5 },
+              end: { x: cursorX + gap / 2, y: 466.5 },
+              thickness: 0.55,
+              color: rgb(0.76, 0.79, 0.78),
+            });
+            cursorX += gap;
+          }
         });
       }
 
@@ -915,7 +1002,7 @@ export async function patchPdfWithThumbnails(
 
       const labelY = cardBottomY + cardH + 10;
       csPage.drawText(
-        hasServicesSummary ? 'BEFORE' : `${study.title}  ·  Before`,
+        hasServicesSummary ? 'BEFORE' : `${study.title}   Before`,
         {
           x: leftX,
           y: labelY,
@@ -925,7 +1012,7 @@ export async function patchPdfWithThumbnails(
         }
       );
       csPage.drawText(
-        hasServicesSummary ? 'AFTER' : `${study.title}  ·  After`,
+        hasServicesSummary ? 'AFTER' : `${study.title}   After`,
         {
           x: rightX,
           y: labelY,
@@ -1058,7 +1145,7 @@ export async function patchPdfWithThumbnails(
         const delta = calculateStatDelta(stat.before, stat.after);
         if (delta) {
           const deltaLabel = delta.pctText
-            ? `${delta.diffText} (${delta.pctText})`
+            ? `${delta.diffText}   ${delta.pctText}`
             : delta.diffText;
           csPage.drawText(deltaLabel, {
             x: cx,
@@ -1070,7 +1157,7 @@ export async function patchPdfWithThumbnails(
                 ? rgb(0.02, 0.227, 0.22)
                 : rgb(0.32, 0.36, 0.35),
           });
-        } else if (stat.before.trim() === '—') {
+        } else if (stat.before.trim() === '—' || stat.before.trim() === '') {
           csPage.drawText('Baseline not provided', {
             x: cx,
             y: 82,
@@ -1090,7 +1177,7 @@ export async function patchPdfWithThumbnails(
       });
 
       const handleLabel = study.instagramUrl
-        ? `${study.handle}  ·  ${study.instagramUrl.replace(/\/$/, '')}`
+        ? `${study.handle}   ${study.instagramUrl.replace(/\/$/, '')}`
         : study.handle;
       csPage.drawText(handleLabel, {
         x: marginX,
@@ -1171,7 +1258,7 @@ export async function patchPdfWithThumbnails(
         });
       }
 
-      const topKicker = 'COLLECTIVE CLIENT VIEWS GENERATED  ·  2024–2025';
+      const topKicker = 'COLLECTIVE CLIENT VIEWS GENERATED   2024 TO 2025';
       const topKickerW = serviceBoldFont.widthOfTextAtSize(topKicker, 9.5);
       cvPage.drawText(topKicker, {
         x: pageW - 34 - topKickerW,
@@ -1201,7 +1288,7 @@ export async function patchPdfWithThumbnails(
         color: darkTeal,
       });
 
-      cvPage.drawText('VERIFIED COLLECTIVE REACH · 2024–2025', {
+      cvPage.drawText('VERIFIED COLLECTIVE REACH   2024 TO 2025', {
         x: leftX + 16,
         y: 499,
         size: 8.2,
@@ -1209,15 +1296,16 @@ export async function patchPdfWithThumbnails(
         color: midTealText,
       });
 
+      const heroFontSize = calc.formattedTotal.length > 10 ? 33 : 38;
       cvPage.drawText(calc.formattedTotal, {
         x: leftX + 16,
-        y: 446,
-        size: 38,
+        y: 448,
+        size: heroFontSize,
         font: serviceBoldFont,
         color: ivory,
       });
 
-      cvPage.drawText('Verified Organic & Client Views', {
+      cvPage.drawText('Verified Organic and Client Views', {
         x: leftX + 16,
         y: 418,
         size: 10.5,
@@ -1226,7 +1314,7 @@ export async function patchPdfWithThumbnails(
       });
 
       cvPage.drawText(
-        `${calc.qualifyingCount} Unique Qualifying Reels  ·  9,000+ Threshold`,
+        `${calc.qualifyingCount} Unique Qualifying Reels   9,000+ Threshold`,
         {
           x: leftX + 16,
           y: 396,
@@ -1237,15 +1325,20 @@ export async function patchPdfWithThumbnails(
       );
 
       // Headline sourced directly from COLLECTIVE_VIEWS_HEADLINE
-      const [hlFirst, hlSecond] = COLLECTIVE_VIEWS_HEADLINE.split('. ');
-      cvPage.drawText(`${hlFirst}.`, {
+      const [hlFirst, hlSecond] = COLLECTIVE_VIEWS_HEADLINE.includes(' REAL')
+        ? [
+            COLLECTIVE_VIEWS_HEADLINE.split(' REAL')[0],
+            `REAL${COLLECTIVE_VIEWS_HEADLINE.split(' REAL')[1]}`,
+          ]
+        : [COLLECTIVE_VIEWS_HEADLINE, ''];
+      cvPage.drawText(hlFirst, {
         x: leftX,
         y: 343,
         size: 18,
         font: serviceBoldFont,
         color: darkTeal,
       });
-      cvPage.drawText(hlSecond ?? '', {
+      cvPage.drawText(hlSecond, {
         x: leftX,
         y: 322,
         size: 18,
@@ -1272,7 +1365,10 @@ export async function patchPdfWithThumbnails(
         copyY -= 4;
       }
 
-      // Separate auditable record of individual counts & final calculation
+      // Separate auditable summary record of counts and final aggregate
+      const lowestLabel = calc.qualifyingSorted[0]?.viewLabel ?? '9K+';
+      const highestLabel =
+        calc.qualifyingSorted[calc.qualifyingSorted.length - 1]?.viewLabel ?? '';
       const ledgerTopY = Math.min(copyY - 4, 172);
       const ledgerH = 74;
       const ledgerBottomY = ledgerTopY - ledgerH;
@@ -1286,7 +1382,7 @@ export async function patchPdfWithThumbnails(
         borderWidth: 0.75,
       });
 
-      cvPage.drawText('VERIFIED CALCULATION RECORD (DEDUPLICATED · 9K+)', {
+      cvPage.drawText('VERIFIED CALCULATION RECORD   DEDUPLICATED 9K+', {
         x: leftX + 11,
         y: ledgerTopY - 15,
         size: 7.4,
@@ -1294,39 +1390,36 @@ export async function patchPdfWithThumbnails(
         color: darkTeal,
       });
 
-      const firstFive = calc.qualifyingSorted
-        .slice(0, 5)
-        .map((r) => r.viewLabel)
-        .join(' + ');
-      const remaining = calc.qualifyingSorted
-        .slice(5)
-        .map((r) => r.viewLabel)
-        .join(' + ');
-
-      cvPage.drawText(firstFive, {
+      cvPage.drawText(
+        `${calc.qualifyingCount} unique reels ascending from ${lowestLabel} to ${highestLabel}`,
+        {
+          x: leftX + 11,
+          y: ledgerTopY - 31,
+          size: 8.1,
+          font: serviceFont,
+          color: inkBody,
+        }
+      );
+      cvPage.drawText(
+        'Duplicates audited and excluded from total calculation',
+        {
+          x: leftX + 11,
+          y: ledgerTopY - 44,
+          size: 7.6,
+          font: serviceFont,
+          color: inkMuted,
+        }
+      );
+      cvPage.drawText(`= ${calc.totalViews.toLocaleString('en-US')} Verified Views`, {
         x: leftX + 11,
-        y: ledgerTopY - 30,
-        size: 8,
-        font: serviceFont,
-        color: inkBody,
-      });
-      cvPage.drawText(`+ ${remaining}`, {
-        x: leftX + 11,
-        y: ledgerTopY - 43,
-        size: 8,
-        font: serviceFont,
-        color: inkBody,
-      });
-      cvPage.drawText(`= ${calc.totalViews.toLocaleString('en-US')} Verified Views (No duplicates / <9K)`, {
-        x: leftX + 11,
-        y: ledgerTopY - 60,
-        size: 8.2,
+        y: ledgerTopY - 61,
+        size: 8.5,
         font: serviceBoldFont,
         color: darkTeal,
       });
 
-      // Right Proof Specimen Wall (x: 342..808, y: 86..520):
-      // Shows ONLY the tight view-count stat crops from every screenshot in clean ascending tiers
+      // Right Proof Specimen Wall (x: 342..808, y: 84..520):
+      // Shows ALL qualifying view-count screenshots in clean ascending tiers
       const embeddedCvByUrl = new Map<
         string,
         Awaited<ReturnType<typeof pdfDoc.embedJpg>>
@@ -1335,63 +1428,150 @@ export async function patchPdfWithThumbnails(
         embeddedCvByUrl.set(url, await pdfDoc.embedJpg(bytes));
       }
 
-      cvPage.drawText('VERIFIED VIEW-COUNT SNAPSHOTS  ·  ASCENDING (22.6K \u2192 1.9M)', {
-        x: 342,
-        y: 509,
-        size: 8.4,
-        font: serviceBoldFont,
-        color: darkTeal,
-      });
-      const orderNote = '01 lowest qualifying · 09 highest';
-      const orderNoteW = serviceFont.widthOfTextAtSize(orderNote, 7.6);
-      cvPage.drawText(orderNote, {
-        x: 808 - orderNoteW,
-        y: 509,
-        size: 7.6,
-        font: serviceFont,
-        color: inkMuted,
-      });
+      cvPage.drawText(
+        `VERIFIED VIEW COUNT SNAPSHOTS   ASCENDING ${lowestLabel} TO ${highestLabel}`,
+        {
+          x: 342,
+          y: 509,
+          size: 8.4,
+          font: serviceBoldFont,
+          color: darkTeal,
+        }
+      );
 
-      const shortLabels = [
-        'Magical Most',
-        'Automotive Reel',
-        'Automotive Reel',
-        'Magical Most',
-        'Automotive Reel',
-        'Magical Most · Pinned',
-        'Rex Media Automotive',
-        'Automotive Duo',
-        'Magical Most · Viral Pin',
-      ];
+      // Build ascending layout slots dynamically for 47 screenshots (or fewer)
+      const specimenSlots: {
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        pad: number;
+        isFeatured?: boolean;
+        isHighlight?: boolean;
+      }[] = [];
 
-      // Standard specimen slots for #01–#08
-      const specimenSlots: { x: number; y: number; w: number; h: number; imgH: number }[] = [
-        // Row 1 (#01–#03): 3 cards across 466pt (148*3 + 11*2 = 466)
-        { x: 342, y: 408, w: 148, h: 86, imgH: 60 },
-        { x: 501, y: 408, w: 148, h: 86, imgH: 60 },
-        { x: 660, y: 408, w: 148, h: 86, imgH: 60 },
-        // Row 2 (#04–#06): 3 cards
-        { x: 342, y: 306, w: 148, h: 88, imgH: 62 },
-        { x: 501, y: 306, w: 148, h: 88, imgH: 62 },
-        { x: 660, y: 306, w: 148, h: 88, imgH: 62 },
-        // Row 3 (#07–#08): 2 wider cards (226*2 + 14 = 466)
-        { x: 342, y: 184, w: 226, h: 108, imgH: 80 },
-        { x: 582, y: 184, w: 226, h: 108, imgH: 80 },
-      ];
+      const count = calc.qualifyingSorted.length;
+      const areaX = 342;
+      const areaW = 466;
+      const areaTopY = 496;
 
-      for (let i = 0; i < Math.min(8, calc.qualifyingSorted.length); i += 1) {
+      if (count > 12) {
+        // 4 progressive tiers: 30 (5x6) -> 10 (2x5) -> 4 (1x4) -> remaining top viral cards (e.g. 3 cards)
+        const tier1Count = Math.min(30, Math.max(0, count - 17));
+        const tier2Count = Math.min(10, Math.max(0, count - tier1Count - 7));
+        const tier3Count = Math.min(4, Math.max(0, count - tier1Count - tier2Count - 3));
+        const tier4Count = count - tier1Count - tier2Count - tier3Count;
+
+        let cursorTopY = areaTopY;
+
+        // Tier 1: 6 columns
+        if (tier1Count > 0) {
+          const cols = 6;
+          const gapX = 6;
+          const gapY = 4.5;
+          const cardW = (areaW - gapX * (cols - 1)) / cols;
+          const cardH = 34;
+          const rows = Math.ceil(tier1Count / cols);
+          for (let i = 0; i < tier1Count; i += 1) {
+            const c = i % cols;
+            const r = Math.floor(i / cols);
+            specimenSlots.push({
+              x: areaX + c * (cardW + gapX),
+              y: cursorTopY - (r + 1) * cardH - r * gapY,
+              w: cardW,
+              h: cardH,
+              pad: 2,
+            });
+          }
+          cursorTopY -= rows * cardH + (rows - 1) * gapY + 7;
+        }
+
+        // Tier 2: 5 columns
+        if (tier2Count > 0) {
+          const cols = 5;
+          const gapX = 7;
+          const gapY = 5.5;
+          const cardW = (areaW - gapX * (cols - 1)) / cols;
+          const cardH = 40;
+          const rows = Math.ceil(tier2Count / cols);
+          for (let i = 0; i < tier2Count; i += 1) {
+            const c = i % cols;
+            const r = Math.floor(i / cols);
+            specimenSlots.push({
+              x: areaX + c * (cardW + gapX),
+              y: cursorTopY - (r + 1) * cardH - r * gapY,
+              w: cardW,
+              h: cardH,
+              pad: 2.5,
+            });
+          }
+          cursorTopY -= rows * cardH + (rows - 1) * gapY + 7;
+        }
+
+        // Tier 3: 4 columns
+        if (tier3Count > 0) {
+          const cols = 4;
+          const gapX = 8;
+          const cardW = (areaW - gapX * (cols - 1)) / cols;
+          const cardH = 50;
+          for (let i = 0; i < tier3Count; i += 1) {
+            specimenSlots.push({
+              x: areaX + i * (cardW + gapX),
+              y: cursorTopY - cardH,
+              w: cardW,
+              h: cardH,
+              pad: 3,
+              isHighlight: true,
+            });
+          }
+          cursorTopY -= cardH + 7;
+        }
+
+        // Tier 4: Top viral flagship cards (e.g. 4.5M, 10.7M, 32.1M)
+        if (tier4Count > 0) {
+          const cols = Math.min(3, tier4Count);
+          const gapX = 10;
+          const cardW = (areaW - gapX * (cols - 1)) / cols;
+          const cardH = Math.max(54, Math.min(68, cursorTopY - 84));
+          for (let i = 0; i < tier4Count; i += 1) {
+            specimenSlots.push({
+              x: areaX + i * (cardW + gapX),
+              y: cursorTopY - cardH,
+              w: cardW,
+              h: cardH,
+              pad: 3.5,
+              isFeatured: true,
+            });
+          }
+        }
+      } else {
+        // Fallback layout for <=12 reels
+        const legacySlots = [
+          { x: 342, y: 428, w: 148, h: 69, pad: 4 },
+          { x: 501, y: 428, w: 148, h: 69, pad: 4 },
+          { x: 660, y: 428, w: 148, h: 69, pad: 4 },
+          { x: 342, y: 349, w: 148, h: 69, pad: 4 },
+          { x: 501, y: 349, w: 148, h: 69, pad: 4 },
+          { x: 660, y: 349, w: 148, h: 69, pad: 4 },
+          { x: 342, y: 236, w: 226, h: 103, pad: 4, isHighlight: true },
+          { x: 582, y: 236, w: 226, h: 103, pad: 4, isHighlight: true },
+          { x: 420, y: 86, w: 310, h: 140, pad: 5, isFeatured: true },
+        ];
+        specimenSlots.push(...legacySlots.slice(0, count));
+      }
+
+      for (let i = 0; i < calc.qualifyingSorted.length; i += 1) {
         const reel = calc.qualifyingSorted[i];
         const slot = specimenSlots[i];
         if (!slot) continue;
 
-        // Soft drop shadow + clean #FAF8F2 specimen card
         cvPage.drawRectangle({
-          x: slot.x + 1.5,
-          y: slot.y - 1.5,
+          x: slot.x + 1.2,
+          y: slot.y - 1.2,
           width: slot.w,
           height: slot.h,
           color: rgb(0, 42 / 255, 40 / 255),
-          opacity: 0.08,
+          opacity: slot.isFeatured ? 0.14 : 0.08,
         });
         cvPage.drawRectangle({
           x: slot.x,
@@ -1399,171 +1579,46 @@ export async function patchPdfWithThumbnails(
           width: slot.w,
           height: slot.h,
           color: cardWarm,
-          borderColor: i >= 6 ? darkTeal : borderSand,
-          borderWidth: i >= 6 ? 1 : 0.75,
+          borderColor:
+            slot.isFeatured || slot.isHighlight ? darkTeal : borderSand,
+          borderWidth: slot.isFeatured ? 1.4 : slot.isHighlight ? 0.9 : 0.65,
         });
 
-        // Inner dark image frame at top of card
-        const pad = 4;
-        const imgX = slot.x + pad;
-        const imgW = slot.w - pad * 2;
-        const imgY = slot.y + slot.h - pad - slot.imgH;
-        const innerBox = {
-          x1: imgX,
-          y1: imgY,
-          x2: imgX + imgW,
-          y2: imgY + slot.imgH,
-        };
+        const imgX = slot.x + slot.pad;
+        const imgY = slot.y + slot.pad;
+        const imgW = slot.w - slot.pad * 2;
+        const imgH = slot.h - slot.pad * 2;
         cvPage.drawRectangle({
           x: imgX,
           y: imgY,
           width: imgW,
-          height: slot.imgH,
-          color: rgb(0.05, 0.06, 0.07),
+          height: imgH,
+          color: rgb(12 / 255, 16 / 255, 20 / 255),
         });
 
         const img = embeddedCvByUrl.get(reel.imageUrl);
         if (img) {
-          const draw = computeCoverDrawRect(img.width, img.height, innerBox, 0.5, 0.5);
+          // Contain fit guarantees 100% of every view count digit and icon stays visible with zero clipping
+          const scale = Math.min(imgW / img.width, imgH / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          const drawX = imgX + (imgW - drawW) / 2;
+          const drawY = imgY + (imgH - drawH) / 2;
+
           cvPage.pushOperators(
             pushGraphicsState(),
-            rectangle(innerBox.x1, innerBox.y1, imgW, slot.imgH),
+            rectangle(imgX, imgY, imgW, imgH),
             clip(),
             endPath()
           );
           cvPage.drawImage(img, {
-            x: draw.x,
-            y: draw.y,
-            width: draw.width,
-            height: draw.height,
+            x: drawX,
+            y: drawY,
+            width: drawW,
+            height: drawH,
           });
           cvPage.pushOperators(popGraphicsState());
         }
-
-        // Crisp card footer: rank badge + client label (or bold metric on Tier 3)
-        const rankStr = String(i + 1).padStart(2, '0');
-        cvPage.drawRectangle({
-          x: slot.x + 5,
-          y: slot.y + 5.5,
-          width: 16,
-          height: 11.5,
-          color: darkTeal,
-        });
-        cvPage.drawText(rankStr, {
-          x: slot.x + 7.5,
-          y: slot.y + 8.5,
-          size: 7,
-          font: serviceBoldFont,
-          color: ivory,
-        });
-
-        const captionText =
-          i >= 6
-            ? `${reel.viewLabel} views  ·  ${shortLabels[i] ?? reel.clientOrSubject}`
-            : shortLabels[i] ?? reel.clientOrSubject;
-        cvPage.drawText(captionText, {
-          x: slot.x + 26,
-          y: slot.y + 8.5,
-          size: i >= 6 ? 8 : 7.4,
-          font: i >= 6 ? serviceBoldFont : serviceFont,
-          color: i >= 6 ? darkTeal : inkBody,
-        });
-      }
-
-      // Row 4 (#09 Hero Card · 1.9M views): full 466pt split showcase card at y: 86..170
-      const heroReel = calc.qualifyingSorted[8];
-      if (heroReel) {
-        const hx = 342;
-        const hy = 86;
-        const hw = 466;
-        const hh = 84;
-
-        cvPage.drawRectangle({
-          x: hx + 2,
-          y: hy - 2,
-          width: hw,
-          height: hh,
-          color: rgb(0, 42 / 255, 40 / 255),
-          opacity: 0.14,
-        });
-        cvPage.drawRectangle({
-          x: hx,
-          y: hy,
-          width: hw,
-          height: hh,
-          color: cardWarm,
-          borderColor: darkTeal,
-          borderWidth: 1.6,
-        });
-
-        // Left proof frame: crisp 1.9M counter crop (175 x 74)
-        const hImgX = hx + 5;
-        const hImgY = hy + 5;
-        const hImgW = 175;
-        const hImgH = 74;
-        const hBox = { x1: hImgX, y1: hImgY, x2: hImgX + hImgW, y2: hImgY + hImgH };
-        cvPage.drawRectangle({
-          x: hImgX,
-          y: hImgY,
-          width: hImgW,
-          height: hImgH,
-          color: rgb(0.05, 0.06, 0.07),
-        });
-        const hImg = embeddedCvByUrl.get(heroReel.imageUrl);
-        if (hImg) {
-          const draw = computeCoverDrawRect(hImg.width, hImg.height, hBox, 0.5, 0.5);
-          cvPage.pushOperators(
-            pushGraphicsState(),
-            rectangle(hImgX, hImgY, hImgW, hImgH),
-            clip(),
-            endPath()
-          );
-          cvPage.drawImage(hImg, {
-            x: draw.x,
-            y: draw.y,
-            width: draw.width,
-            height: draw.height,
-          });
-          cvPage.pushOperators(popGraphicsState());
-        }
-
-        // Right spotlight metadata panel
-        const rx = hx + 194;
-        cvPage.drawRectangle({
-          x: rx,
-          y: hy + 56,
-          width: 17,
-          height: 12,
-          color: darkTeal,
-        });
-        cvPage.drawText('09', {
-          x: rx + 3,
-          y: hy + 59,
-          size: 7.2,
-          font: serviceBoldFont,
-          color: ivory,
-        });
-        cvPage.drawText('#1 TOP PERFORMING FEATURE', {
-          x: rx + 23,
-          y: hy + 59,
-          size: 7.8,
-          font: serviceBoldFont,
-          color: rgb(138 / 255, 97 / 255, 0),
-        });
-        cvPage.drawText('1.9 MILLION VIEWS', {
-          x: rx,
-          y: hy + 34,
-          size: 17,
-          font: serviceBoldFont,
-          color: darkTeal,
-        });
-        cvPage.drawText(`${heroReel.title}  ·  ${heroReel.clientOrSubject}`, {
-          x: rx,
-          y: hy + 16,
-          size: 8.2,
-          font: serviceFont,
-          color: inkBody,
-        });
       }
 
       // NDA & Confidentiality Disclaimer Footer (full width at bottom)
@@ -1574,7 +1629,7 @@ export async function patchPdfWithThumbnails(
         color: borderSand,
       });
 
-      const ndaTitle = 'CONFIDENTIALITY & NDA NOTICE: ';
+      const ndaTitle = 'CONFIDENTIALITY AND NDA NOTICE  ';
       const fullDisclaimer = `${ndaTitle}${COLLECTIVE_VIEWS_NDA_DISCLAIMER}`;
       const disclaimerLines = wrapPdfLines(fullDisclaimer, serviceFont, 7.2, 702);
       disclaimerLines.slice(0, 3).forEach((line, idx) => {

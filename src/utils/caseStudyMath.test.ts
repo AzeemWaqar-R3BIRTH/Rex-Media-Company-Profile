@@ -177,27 +177,27 @@ test('built-in case studies list the exact Rex Media services provided', () => {
   assert.deepEqual(DEFAULT_CASE_STUDIES[2].services, [
     'Personal Branding',
     'Google Ads Management',
-    'Search Engine Optimization (SEO)',
-    'Website Design & Development',
+    'Search Engine Optimization',
+    'Website Design and Development',
   ]);
   assert.deepEqual(DEFAULT_CASE_STUDIES[3].contentServices, [
     'Content Strategy and Creative Ideas',
     'Content Ideation and Concept Development',
     'Content Planning',
     'Creative Direction',
-    'Pre-Production',
+    'Pre Production',
     'Production',
-    'Post-Production',
+    'Post Production',
     'Video Editing and Final Execution',
   ]);
   assert.deepEqual(DEFAULT_CASE_STUDIES[3].services, [
     'Google Ads Management',
-    'Search Engine Optimization (SEO)',
-    'Website Design & Development',
+    'Search Engine Optimization',
+    'Website Design and Development',
   ]);
   const rehan = DEFAULT_CASE_STUDIES[4];
   assert.equal(rehan.title, 'REHAN.JAPAKBOY');
-  assert.equal(rehan.category, 'PERSONAL BRANDING & SOCIAL MEDIA CONSULTANCY');
+  assert.equal(rehan.category, 'PERSONAL BRANDING AND SOCIAL MEDIA CONSULTANCY');
   assert.equal(rehan.services?.length, 11);
   assert.equal(rehan.narrativeParagraphs?.length, 1);
   assert.equal(
@@ -208,4 +208,26 @@ test('built-in case studies list the exact Rex Media services provided', () => {
     JSON.stringify(rehan).toLowerCase().includes('rehan bhai'),
     false
   );
+});
+
+test('exportable case study copy contains no em-dashes, en-dashes, middots, parentheses, or prose hyphens', () => {
+  const exportable = getPdfExportCaseStudies(DEFAULT_CASE_STUDIES);
+  for (const study of exportable) {
+    const texts = [
+      study.title,
+      study.category,
+      study.narrativeTitle ?? '',
+      ...(study.narrativeParagraphs ?? []),
+      study.contentServicesTitle ?? '',
+      study.contentServicesSummary ?? '',
+      ...(study.contentServices ?? []),
+      study.digitalServicesTitle ?? '',
+      study.digitalServicesSummary ?? '',
+      ...(study.services ?? []),
+      study.servicesSummary ?? '',
+      study.summaryNote ?? '',
+    ].join(' ');
+    assert.equal(/[—–·()]/.test(texts), false, `Found disallowed punctuation in ${study.id}`);
+    assert.equal(/[a-z]-[a-z]/i.test(texts), false, `Found hyphenated compound in ${study.id}`);
+  }
 });

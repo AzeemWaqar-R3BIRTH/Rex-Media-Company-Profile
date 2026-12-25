@@ -432,7 +432,7 @@ export function CaseStudyEditorModal({
         </div>
 
         <label className="mt-4 flex flex-col gap-1.5 text-xs font-medium text-[var(--color-ink)]">
-          <span>Services provided (comma-separated)</span>
+          <span>Services provided separated by commas</span>
           <input
             type="text"
             value={servicesText}
@@ -483,7 +483,7 @@ export function CaseStudyEditorModal({
 
           <div className="rounded-lg border border-[var(--color-hairline)] bg-[var(--color-canvas)] p-4">
             <h3 className="text-xs font-semibold text-[var(--color-ink)]">
-              After statistics (current)
+              After statistics current
             </h3>
             <div className="mt-3 grid grid-cols-3 gap-2.5">
               <label className="flex flex-col gap-1 text-[11px] text-[var(--color-ink-muted)]">
@@ -678,7 +678,7 @@ export function CaseStudyEditorModal({
             className="h-4 w-4 rounded border-[var(--color-hairline)] accent-[var(--color-rex-teal)]"
           />
           <span>
-            Include this case study page in the exported PDF (requires screenshot and all Before/After statistics)
+            Include this case study page in the exported PDF when screenshot and Before and After statistics are ready
           </span>
         </label>
 

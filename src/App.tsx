@@ -82,6 +82,8 @@ function loadInitialCaseStudies(): CaseStudyRecord[] {
               : item.beforeStats?.followers ?? def.beforeStats.followers;
           return {
             ...item,
+            category: def.category,
+            afterLabel: def.afterLabel,
             hideFollowingStat: def.hideFollowingStat,
             layoutVariant: item.layoutVariant ?? def.layoutVariant,
             beforeStats: {
@@ -95,31 +97,23 @@ function loadInitialCaseStudies(): CaseStudyRecord[] {
             },
             showcaseImageUrl: item.showcaseImageUrl || def.showcaseImageUrl,
             showcaseAspectRatio: item.showcaseAspectRatio ?? def.showcaseAspectRatio,
-            showcaseCaption: item.showcaseCaption ?? def.showcaseCaption,
+            showcaseCaption: def.showcaseCaption,
             profileStats: item.profileStats ?? def.profileStats,
-            spotlightMetrics: def.spotlightMetrics ?? item.spotlightMetrics,
-            narrativeTitle: item.narrativeTitle ?? def.narrativeTitle,
-            narrativeParagraphs:
-              item.id === 'rehan-japakboy' &&
-              item.narrativeParagraphs?.[0]?.startsWith('Rex Media partnered')
-                ? def.narrativeParagraphs
-                : item.narrativeParagraphs?.length
-                  ? item.narrativeParagraphs
-                  : def.narrativeParagraphs,
-            contentServicesTitle: item.contentServicesTitle ?? def.contentServicesTitle,
-            contentServicesSummary: item.contentServicesSummary ?? def.contentServicesSummary,
-            contentServices: item.contentServices?.length ? item.contentServices : def.contentServices,
-            digitalServicesTitle: item.digitalServicesTitle ?? def.digitalServicesTitle,
-            digitalServicesSummary: item.digitalServicesSummary ?? def.digitalServicesSummary,
+            spotlightMetrics: def.spotlightMetrics,
+            narrativeTitle: def.narrativeTitle,
+            narrativeParagraphs: def.narrativeParagraphs,
+            contentServicesTitle: def.contentServicesTitle,
+            contentServicesSummary: def.contentServicesSummary,
+            contentServices: def.contentServices,
+            digitalServicesTitle: def.digitalServicesTitle,
+            digitalServicesSummary: def.digitalServicesSummary,
             services:
               (item.id === 'dx-drift' || item.id === '101-premium-properties') &&
               item.services?.length === 3
                 ? def.services
-                : item.services?.length
-                  ? item.services
-                  : def.services,
-            servicesSummary: item.servicesSummary ?? def.servicesSummary,
-            summaryNote: def.summaryNote ?? item.summaryNote,
+                : def.services ?? item.services,
+            servicesSummary: def.servicesSummary,
+            summaryNote: def.summaryNote,
             beforeImageUrl: item.beforeImageUrl || def.beforeImageUrl,
             afterImageUrl: item.afterImageUrl || def.afterImageUrl,
             rawSourceImageUrl: item.rawSourceImageUrl || def.rawSourceImageUrl,
@@ -414,7 +408,7 @@ export default function App() {
         exportCaseStudies.length > 0
           ? ` plus ${exportCaseStudies.length} Case ${
               exportCaseStudies.length === 1 ? 'Study' : 'Studies'
-            } & Collective Views (2024–2025)`
+            } and Collective Views 2024 to 2025`
           : '';
       setExportStatus({
         kind: 'success',
@@ -483,14 +477,12 @@ export default function App() {
                   Company Profile Link Studio
                 </h1>
                 <p className="mt-1 text-sm text-[var(--color-ink-muted)] text-balance">
-                  Reels 1–5 on Page 3, Reels 6–10 plus your kept Museum Audi RS3 on Page 6.
+                  Reels 1 to 5 on Page 3 and Reels 6 to 10 plus your kept Museum Audi RS3 on Page 6.
                 </p>
               </div>
-              <div className="flex items-center gap-x-3 text-xs font-medium text-[var(--color-ink-muted)] tabular-nums">
+              <div className="flex items-center gap-x-4 text-xs font-medium text-[var(--color-ink-muted)] tabular-nums">
                 <span>{PDF_PAGES.length} pages</span>
-                <span aria-hidden="true">·</span>
-                <span>11 thumbnails &amp; links</span>
-                <span aria-hidden="true">·</span>
+                <span>11 thumbnails and links</span>
                 <button
                   type="button"
                   onClick={() => setIsBulkOpen(true)}
@@ -580,7 +572,7 @@ export default function App() {
 
       <footer className="border-t border-[var(--color-hairline)] bg-[var(--color-surface)]">
         <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[var(--color-ink-muted)] sm:px-6 lg:px-8">
-          <span>Rex Media · @rexmedia.ae · 2026 Company Profile</span>
+          <span>Rex Media  @rexmedia.ae  2026 Company Profile</span>
           <div className="flex items-center gap-4">
             <a
               href={UPDATED_PDF_URL}

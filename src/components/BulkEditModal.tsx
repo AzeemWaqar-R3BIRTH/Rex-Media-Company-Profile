@@ -59,7 +59,7 @@ export function BulkEditModal({
               Bulk edit replacement URLs
             </h2>
             <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
-              Paste one URL per line (numbered lists supported). First {slotCount} map directly to the PDF hotspots in order.
+              Paste one URL per line with or without numbered lists. First {slotCount} map directly to the PDF hotspots in order.
             </p>
           </div>
           <button
@@ -92,12 +92,12 @@ export function BulkEditModal({
             <span>
               {parsedUrls.length} URL{parsedUrls.length === 1 ? '' : 's'} detected
               {parsedUrls.length > slotCount
-                ? ` · ${parsedUrls.length - slotCount} placed in overflow tray`
+                ? ` with ${parsedUrls.length - slotCount} placed in overflow tray`
                 : ''}
             </span>
             {parsedUrls.length === 0 && (
               <span className="font-medium text-[#A83232]">
-                Paste at least one valid http(s) URL
+                Paste at least one valid web URL
               </span>
             )}
           </div>

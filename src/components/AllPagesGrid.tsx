@@ -11,7 +11,7 @@ export function AllPagesGrid({
   activePageNumber,
   onSelectPage,
 }: AllPagesGridProps) {
-  const caseStudyCount = pages.filter((p) => p.title.startsWith('Case Study ·')).length;
+  const caseStudyCount = pages.filter((p) => p.title.startsWith('Case Study ')).length;
 
   return (
     <section aria-label={`All ${pages.length} PDF pages`} className="flex flex-col gap-6">
@@ -21,11 +21,11 @@ export function AllPagesGrid({
             Company Profile Pages
           </h1>
           <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-            Select any slide from the {pages.length}-page Rex Media deck to inspect it in Link Studio.
+            Select any slide from the {pages.length} page Rex Media deck to inspect it in Link Studio.
           </p>
         </div>
         <p className="text-xs font-medium text-[var(--color-ink-muted)] tabular-nums">
-          {pages.length} pages · 11 linked cards{caseStudyCount > 0 ? ` + ${caseStudyCount} Case ${caseStudyCount === 1 ? 'Study' : 'Studies'}` : ''}
+          {pages.length} pages, 11 linked cards{caseStudyCount > 0 ? ` and ${caseStudyCount} Case ${caseStudyCount === 1 ? 'Study' : 'Studies'}` : ''}
         </p>
       </div>
 
@@ -50,7 +50,7 @@ export function AllPagesGrid({
               >
                 <img
                   src={page.imageUrl}
-                  alt={`Page ${page.pageNumber}: ${page.title}`}
+                  alt={`Page ${page.pageNumber} ${page.title}`}
                   loading="lazy"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
@@ -60,7 +60,7 @@ export function AllPagesGrid({
               <div className="flex items-baseline justify-between gap-2 px-3.5 py-3">
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium text-[var(--color-ink)]">
-                    {page.pageNumber}. {page.title}
+                    {page.pageNumber} {page.title}
                   </div>
                   <div className="mt-0.5 text-xs text-[var(--color-ink-muted)] tabular-nums">
                     {page.linkCount > 0 ? (
