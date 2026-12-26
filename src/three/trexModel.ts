@@ -12,6 +12,8 @@ export interface TrexRig {
   rightLegPivot: THREE.Group;
   leftArmPivot: THREE.Group;
   rightArmPivot: THREE.Group;
+  mouthAnchor: THREE.Object3D;
+  mouthAimTarget: THREE.Object3D;
   dispose: () => void;
 }
 
@@ -29,6 +31,18 @@ export interface CrumbBurstSystem {
   mesh: THREE.InstancedMesh;
   spawnBurst: (origin: THREE.Vector3, count?: number) => void;
   update: (delta: number) => void;
+  reset: () => void;
+  dispose: () => void;
+}
+
+export interface FlameBreathSystem {
+  group: THREE.Group;
+  update: (
+    delta: number,
+    flameIntensity: number,
+    mouthAnchor: THREE.Object3D,
+    mouthAimTarget: THREE.Object3D
+  ) => void;
   reset: () => void;
   dispose: () => void;
 }
@@ -259,6 +273,15 @@ export function createOrigamiTrexRig(): TrexRig {
   lowerJawPivot.position.set(0, 0.03, 0.16);
   neckPivot.add(lowerJawPivot);
 
+  // Mouth anchors inside neckPivot for firing flames cleanly along the jaw center
+  const mouthAnchor = new THREE.Object3D();
+  mouthAnchor.position.set(0, -0.02, 0.56);
+  neckPivot.add(mouthAnchor);
+
+  const mouthAimTarget = new THREE.Object3D();
+  mouthAimTarget.position.set(0, -0.1, 1.56);
+  neckPivot.add(mouthAimTarget);
+
   const lowerJawGeo = track(
     createSideExtrudedGeometry(
       [
@@ -354,6 +377,8 @@ export function createOrigamiTrexRig(): TrexRig {
     rightLegPivot,
     leftArmPivot,
     rightArmPivot,
+    mouthAnchor,
+    mouthAimTarget,
     dispose: () => {
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
@@ -752,6 +777,337 @@ export function createCrumbBurstSystem(maxParticles = 96): CrumbBurstSystem {
     dispose: () => {
       geo.dispose();
       mat.dispose();
+    },
+  };
+}
+
+/**
+ * InstancedMesh + glowing origami cone flame-breath particle system fired
+ * from the T-Rex's open jaws after devouring REX MEDIA. Zero per-frame heap allocations.
+ */
+export function createFlameBreathSystem(maxParticles = 180): FlameBreathSystem {
+  const group = new THREE.Group();
+  group.name = 'TrexFlameBreath';
+
+  const particleGeo = new THREE.OctahedronGeometry(0.19, 0);
+  const particleMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    toneMapped: false,
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+
+  const mesh = new THREE.InstancedMesh(particleGeo, particleMat, maxParticles);
+  mesh.frustumCulled = false;
+
+  const makeFlameCone = (radius: number, length: number, colorHex: number, opacity: number) => {
+    const geo = new THREE.ConeGeometry(radius, length, 6);
+    geo.translate(0, length * 0.5, 0);
+    geo.rotateX(Math.PI * 0.5);
+    const mat = new THREE.MeshBasicMaterial({
+      color: colorHex,
+      toneMapped: false,
+      transparent: true,
+      opacity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.visible = false;
+    m.frustumCulled = false;
+    group.add(m);
+    return { geo, mat, mesh: m };
+  };
+
+  // Three nested flame tongues shooting directly out of the open mouth
+  const innerCoreCone = makeFlameCone(0.18, 1.5, 0xfff5b0, 0.9);
+  const midFlameCone = makeFlameCone(0.32, 2.35, 0xff7b00, 0.65);
+  const outerAuraCone = makeFlameCone(0.46, 3.0, 0xe02800, 0.35);
+
+  // White-hot throat flash orb inside the jaw gap
+  const throatGeo = new THREE.OctahedronGeometry(0.24, 0);
+  const throatMat = new THREE.MeshBasicMaterial({
+    color: 0xfff6c2,
+    toneMapped: false,
+    transparent: true,
+    opacity: 0.95,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const throatGlowMesh = new THREE.Mesh(throatGeo, throatMat);
+  throatGlowMesh.visible = false;
+  throatGlowMesh.frustumCulled = false;
+  group.add(throatGlowMesh);
+
+  const mouthLight = new THREE.PointLight(0xff6b1a, 0, 14, 1.25);
+  group.add(mouthLight);
+  group.add(mesh);
+
+  interface FlameParticle {
+    active: boolean;
+    isEmber: boolean;
+    pos: THREE.Vector3;
+    vel: THREE.Vector3;
+    rot: THREE.Euler;
+    rotVel: THREE.Vector3;
+    age: number;
+    life: number;
+    baseScale: number;
+  }
+
+  const particles: FlameParticle[] = Array.from({ length: maxParticles }, () => ({
+    active: false,
+    isEmber: false,
+    pos: new THREE.Vector3(0, -10, 0),
+    vel: new THREE.Vector3(),
+    rot: new THREE.Euler(),
+    rotVel: new THREE.Vector3(),
+    age: 0,
+    life: 0.5,
+    baseScale: 1,
+  }));
+
+  // Pre-allocated scratch math objects (zero allocations in update)
+  const _origin = new THREE.Vector3();
+  const _aim = new THREE.Vector3();
+  const _dir = new THREE.Vector3();
+  const _upRef = new THREE.Vector3(0, 1, 0);
+  const _perpU = new THREE.Vector3();
+  const _perpV = new THREE.Vector3();
+  const _zAxis = new THREE.Vector3(0, 0, 1);
+  const _velDir = new THREE.Vector3();
+  const _quat = new THREE.Quaternion();
+  const _dummy = new THREE.Object3D();
+  const _color = new THREE.Color();
+  const _cWhiteHot = new THREE.Color(0xfff7bf);
+  const _cGold = new THREE.Color(0xffb319);
+  const _cOrange = new THREE.Color(0xff5500);
+  const _cCrimson = new THREE.Color(0xd91c00);
+  const _cEmber = new THREE.Color(0x520d00);
+
+  _dummy.scale.setScalar(0);
+  _dummy.updateMatrix();
+  for (let i = 0; i < maxParticles; i += 1) {
+    mesh.setMatrixAt(i, _dummy.matrix);
+    mesh.setColorAt(i, _cOrange);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+
+  let cursor = 0;
+  let emitAcc = 0;
+  let flickerClock = 0;
+
+  const spawnOne = (isEmber: boolean, intensity: number, subAge: number) => {
+    const p = particles[cursor];
+    cursor = (cursor + 1) % maxParticles;
+    p.active = true;
+    p.isEmber = isEmber;
+    p.age = subAge;
+    p.life = isEmber ? 0.65 + Math.random() * 0.45 : 0.42 + Math.random() * 0.28;
+    p.baseScale = isEmber
+      ? 0.3 + Math.random() * 0.24
+      : (0.88 + Math.random() * 0.65) * (0.7 + 0.35 * intensity);
+
+    const jitterR = isEmber ? 0.18 : 0.12;
+    p.pos
+      .copy(_origin)
+      .addScaledVector(_perpU, (Math.random() - 0.5) * jitterR)
+      .addScaledVector(_perpV, (Math.random() - 0.5) * jitterR);
+
+    const speed = isEmber
+      ? 6.0 + Math.random() * 4.4
+      : (5.8 + Math.random() * 3.6) * (0.75 + 0.25 * intensity);
+    const spread = isEmber ? 0.46 : 0.28;
+
+    p.vel
+      .copy(_dir)
+      .addScaledVector(_perpU, (Math.random() - 0.5) * spread)
+      .addScaledVector(_perpV, (Math.random() - 0.5) * spread)
+      .normalize()
+      .multiplyScalar(speed);
+
+    // Substep particle forward by subAge so low-FPS frames produce a continuous unbroken stream
+    p.pos.addScaledVector(p.vel, subAge);
+
+    p.rot.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+    p.rotVel.set(
+      (Math.random() - 0.5) * 9,
+      (Math.random() - 0.5) * 9,
+      (Math.random() - 0.5) * 9
+    );
+  };
+
+  const update = (
+    delta: number,
+    flameIntensity: number,
+    mouthAnchor: THREE.Object3D,
+    mouthAimTarget: THREE.Object3D
+  ) => {
+    const dt = Math.min(delta, 0.05);
+    flickerClock += dt;
+
+    if (flameIntensity > 0.04) {
+      mouthAnchor.getWorldPosition(_origin);
+      mouthAimTarget.getWorldPosition(_aim);
+      _dir.subVectors(_aim, _origin).normalize();
+
+      _perpU.crossVectors(_dir, _upRef);
+      if (_perpU.lengthSq() < 0.0001) {
+        _perpU.set(1, 0, 0);
+      } else {
+        _perpU.normalize();
+      }
+      _perpV.crossVectors(_dir, _perpU).normalize();
+
+      const flickerA = 0.92 + 0.14 * Math.sin(flickerClock * 43);
+      const flickerB = 0.92 + 0.16 * Math.cos(flickerClock * 59);
+      _quat.setFromUnitVectors(_zAxis, _dir);
+
+      const updateCone = (
+        cone: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial },
+        wBase: number,
+        lBase: number,
+        flicker: number,
+        maxOpacity: number
+      ) => {
+        cone.mesh.visible = true;
+        cone.mesh.position.copy(_origin);
+        cone.mesh.quaternion.copy(_quat);
+        const w = wBase * (0.55 + 0.55 * flameIntensity) * flicker;
+        const l = lBase * (0.45 + 0.72 * flameIntensity) * flicker;
+        cone.mesh.scale.set(w, w, l);
+        cone.mat.opacity = Math.min(maxOpacity, maxOpacity * (0.3 + flameIntensity * 0.7));
+      };
+
+      updateCone(innerCoreCone, 1, 1, flickerA, 0.92);
+      updateCone(midFlameCone, 1, 1, flickerB, 0.68);
+      updateCone(outerAuraCone, 1, 1, 0.96 + 0.1 * Math.sin(flickerClock * 31), 0.36);
+
+      throatGlowMesh.visible = true;
+      throatGlowMesh.position.copy(_origin).addScaledVector(_dir, 0.08);
+      throatGlowMesh.rotation.set(flickerClock * 8, flickerClock * 12, 0);
+      throatGlowMesh.scale.setScalar((0.72 + 0.58 * flameIntensity) * flickerA);
+      throatMat.opacity = Math.min(0.95, 0.3 + flameIntensity * 0.65);
+
+      mouthLight.position.copy(_origin).addScaledVector(_dir, 0.6);
+      mouthLight.intensity = flameIntensity * (7.5 + flickerA * 2.5);
+
+      emitAcc += dt * (45 + 165 * flameIntensity);
+      const toSpawn = Math.min(16, Math.floor(emitAcc));
+      emitAcc -= toSpawn;
+      for (let s = 0; s < toSpawn; s += 1) {
+        const subAge = toSpawn > 1 ? (s / toSpawn) * dt : 0;
+        spawnOne(Math.random() < 0.24, flameIntensity, subAge);
+      }
+    } else {
+      innerCoreCone.mesh.visible = false;
+      midFlameCone.mesh.visible = false;
+      outerAuraCone.mesh.visible = false;
+      throatGlowMesh.visible = false;
+      mouthLight.intensity = Math.max(0, mouthLight.intensity - dt * 28);
+      emitAcc = 0;
+    }
+
+    let matrixDirty = false;
+    let colorDirty = false;
+
+    for (let i = 0; i < maxParticles; i += 1) {
+      const p = particles[i];
+      if (!p.active) continue;
+      matrixDirty = true;
+      colorDirty = true;
+      p.age += dt;
+      if (p.age >= p.life) {
+        p.active = false;
+        _dummy.scale.setScalar(0);
+        _dummy.updateMatrix();
+        mesh.setMatrixAt(i, _dummy.matrix);
+        continue;
+      }
+
+      const lifeT = p.age / p.life;
+      const drag = Math.max(0.1, 1 - (p.isEmber ? 1.6 : 1.15) * dt);
+      p.vel.multiplyScalar(drag);
+      p.vel.y += (p.isEmber ? 7.2 : 4.8) * dt;
+      p.pos.addScaledVector(p.vel, dt);
+
+      if (p.isEmber) {
+        p.rot.x += p.rotVel.x * dt;
+        p.rot.y += p.rotVel.y * dt;
+        p.rot.z += p.rotVel.z * dt;
+        const s = p.baseScale * (1 - lifeT * 0.72);
+        _dummy.position.copy(p.pos);
+        _dummy.rotation.copy(p.rot);
+        _dummy.scale.setScalar(Math.max(0.001, s));
+      } else {
+        const envelope =
+          lifeT < 0.25 ? 0.65 + (lifeT / 0.25) * 0.75 : 1.4 * (1 - (lifeT - 0.25) / 0.75);
+        const w = Math.max(0.001, p.baseScale * envelope);
+        _dummy.position.copy(p.pos);
+        _velDir.copy(p.vel);
+        if (_velDir.lengthSq() > 0.001) {
+          _velDir.normalize();
+          _dummy.quaternion.setFromUnitVectors(_zAxis, _velDir);
+        }
+        _dummy.scale.set(w, w, w * 2.15);
+      }
+      _dummy.updateMatrix();
+      mesh.setMatrixAt(i, _dummy.matrix);
+
+      if (lifeT < 0.16) {
+        _color.lerpColors(_cWhiteHot, _cGold, lifeT / 0.16);
+      } else if (lifeT < 0.46) {
+        _color.lerpColors(_cGold, _cOrange, (lifeT - 0.16) / 0.3);
+      } else if (lifeT < 0.78) {
+        _color.lerpColors(_cOrange, _cCrimson, (lifeT - 0.46) / 0.32);
+      } else {
+        _color.lerpColors(_cCrimson, _cEmber, (lifeT - 0.78) / 0.22);
+      }
+      mesh.setColorAt(i, _color);
+    }
+
+    if (matrixDirty) {
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    if (colorDirty && mesh.instanceColor) {
+      mesh.instanceColor.needsUpdate = true;
+    }
+  };
+
+  const reset = () => {
+    innerCoreCone.mesh.visible = false;
+    midFlameCone.mesh.visible = false;
+    outerAuraCone.mesh.visible = false;
+    throatGlowMesh.visible = false;
+    mouthLight.intensity = 0;
+    emitAcc = 0;
+    _dummy.scale.setScalar(0);
+    _dummy.updateMatrix();
+    for (let i = 0; i < maxParticles; i += 1) {
+      particles[i].active = false;
+      mesh.setMatrixAt(i, _dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+
+  return {
+    group,
+    update,
+    reset,
+    dispose: () => {
+      particleGeo.dispose();
+      particleMat.dispose();
+      innerCoreCone.geo.dispose();
+      innerCoreCone.mat.dispose();
+      midFlameCone.geo.dispose();
+      midFlameCone.mat.dispose();
+      outerAuraCone.geo.dispose();
+      outerAuraCone.mat.dispose();
+      throatGeo.dispose();
+      throatMat.dispose();
     },
   };
 }

@@ -42,10 +42,13 @@ test('intro sequentially devours R, E, X, and MEDIA before roar-settle', () => {
   const chompMedia = evaluateIntroState(5.05);
   assert.equal(chompMedia.crumbTriggers.media, true);
   assert.equal(chompMedia.letterScales.media, 0);
+  assert.equal(chompMedia.isBreathingFire, false);
 
   const roar = evaluateIntroState(5.65);
   assert.equal(roar.phase, 'roar-settle');
   assert.ok(roar.jawAngle > 0.3, 'T-Rex opens jaw during victory roar');
+  assert.equal(roar.isBreathingFire, true);
+  assert.ok(roar.flameIntensity > 0.75, 'T-Rex breathes strong flames after eating REX MEDIA');
 });
 
 test('intro settles cleanly at overview centerpiece after INTRO_TOTAL_DURATION', () => {
@@ -54,6 +57,8 @@ test('intro settles cleanly at overview centerpiece after INTRO_TOTAL_DURATION',
   assert.equal(settled.trexX, 0);
   assert.equal(settled.trexZ, 0);
   assert.equal(settled.progress, 1);
+  assert.equal(settled.isBreathingFire, false);
+  assert.equal(settled.flameIntensity, 0);
   assert.deepEqual(settled.letterScales, { r: 0, e: 0, x: 0, media: 0 });
 });
 

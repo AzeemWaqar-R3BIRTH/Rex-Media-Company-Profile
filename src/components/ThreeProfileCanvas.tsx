@@ -12,6 +12,7 @@ import {
 import {
   applyTrexPose,
   createCrumbBurstSystem,
+  createFlameBreathSystem,
   createOrigamiTrexRig,
   createRexWordMonument,
 } from '../three/trexModel';
@@ -210,6 +211,9 @@ export function ThreeProfileCanvas({
     const crumbs = createCrumbBurstSystem(96);
     scene.add(crumbs.mesh);
 
+    const flameBreath = createFlameBreathSystem(180);
+    scene.add(flameBreath.group);
+
     let introElapsed = startSettled ? INTRO_TOTAL_DURATION : 0;
     let introFinishedNotified = startSettled;
     let lastPhase: IntroPhase = initialIntro.phase;
@@ -238,6 +242,7 @@ export function ThreeProfileCanvas({
         media: prefersReducedMotion,
       };
       crumbs.reset();
+      flameBreath.reset();
       monument.letterR.scale.setScalar(1);
       monument.letterE.scale.setScalar(1);
       monument.letterX.scale.setScalar(1);
@@ -332,14 +337,16 @@ export function ThreeProfileCanvas({
       isPausedOffscreen = false;
 
       const now = performance.now();
-      const rawDelta = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      const wallDelta = Math.max(0.001, (now - lastTime) / 1000);
+      const rawDelta = Math.min(0.05, wallDelta);
+      const introDelta = Math.min(0.25, wallDelta);
       lastTime = now;
 
       if ((introSkippedRef.current || prefersReducedMotion) && introElapsed < INTRO_TOTAL_DURATION) {
         introElapsed = INTRO_TOTAL_DURATION;
         burstFired = { r: true, e: true, x: true, media: true };
       } else {
-        introElapsed += rawDelta;
+        introElapsed += introDelta;
       }
 
       const introState = evaluateIntroState(introElapsed);
@@ -362,6 +369,7 @@ export function ThreeProfileCanvas({
       }
 
       applyTrexPose(trex, introState);
+      trex.root.updateMatrixWorld(true);
 
       if (
         introState.shockwaveStepIndex >= 0 &&
@@ -397,6 +405,12 @@ export function ThreeProfileCanvas({
         monument.mediaGroup.visible;
 
       crumbs.update(rawDelta);
+      flameBreath.update(
+        rawDelta,
+        introState.flameIntensity,
+        trex.mouthAnchor,
+        trex.mouthAimTarget
+      );
 
       if (introState.phase !== 'interactive') {
         orbit.enabled = false;
@@ -456,6 +470,7 @@ export function ThreeProfileCanvas({
       trex.dispose();
       monument.dispose();
       crumbs.dispose();
+      flameBreath.dispose();
       envRT.dispose();
       pmrem.dispose();
       renderer.dispose();

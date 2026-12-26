@@ -119,6 +119,7 @@ export default function App() {
       {/* Full-viewport interactive 3D T-Rex Intro Hero */}
       <section
         id="intro"
+        data-intro-phase={introPhase}
         aria-label="Rex Media Interactive 3D T-Rex Intro"
         className="relative h-[100dvh] min-h-[540px] max-h-[1080px] w-full overflow-hidden bg-[#011A19]"
       >

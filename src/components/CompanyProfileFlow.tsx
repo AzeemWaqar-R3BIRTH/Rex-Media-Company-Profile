@@ -243,6 +243,7 @@ export function CompanyProfileFlow({
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={slot.cardLabel}
                   className="group relative aspect-[9/16] overflow-hidden rounded-xl border border-[#004643]/20 bg-[#042422]"
                 >
                   <img
@@ -257,10 +258,6 @@ export function CompanyProfileFlow({
                     <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#F0EDE5] bg-[#004643]/85 text-[#F0EDE5] shadow-md transition-transform group-hover:scale-110">
                       <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
                     </span>
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-[#004643]/90 px-2.5 py-1.5 text-[11px] font-medium text-[#F0EDE5]">
-                    <span className="truncate">{slot.cardLabel}</span>
-                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                   </div>
                 </a>
               ))}
@@ -290,6 +287,7 @@ export function CompanyProfileFlow({
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={slot.cardLabel}
                   className="group relative aspect-[9/16] overflow-hidden rounded-xl border border-[#004643]/20 bg-[#042422]"
                 >
                   <img
@@ -304,10 +302,6 @@ export function CompanyProfileFlow({
                     <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F0EDE5] bg-[#004643]/85 text-[#F0EDE5] shadow-md transition-transform group-hover:scale-110">
                       <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
                     </span>
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-[#004643]/90 px-2 py-1.5 text-[11px] font-medium text-[#F0EDE5]">
-                    <span className="truncate">{slot.cardLabel}</span>
-                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                   </div>
                 </a>
               ))}

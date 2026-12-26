@@ -56,6 +56,8 @@ export interface IntroFrameState {
     media: boolean;
   };
   shockwaveStepIndex: number;
+  flameIntensity: number;
+  isBreathingFire: boolean;
   cameraPos: [number, number, number];
   lookAt: [number, number, number];
 }
@@ -313,11 +315,14 @@ export function evaluateIntroState(elapsedRaw: number): IntroFrameState {
   let headPitch = 0;
   let torsoPitch = 0;
 
+  let flameIntensity = 0;
+
   if (phase === 'roar-settle') {
-    const roarP = Math.sin(smoothstep(5.25, 6.05, t) * Math.PI);
-    jawAngle = lerp(0.14, 0.62, roarP);
+    const roarP = Math.sin(smoothstep(5.22, 6.1, t) * Math.PI);
+    jawAngle = lerp(0.14, 0.72, roarP);
     headPitch = lerp(0, -0.34, roarP);
     torsoPitch = lerp(0, -0.14, roarP);
+    flameIntensity = Math.pow(roarP, 0.65);
   } else if (phase === 'interactive') {
     const idleCycle = t - INTRO_TOTAL_DURATION;
     jawAngle = 0.16 + Math.sin(idleCycle * 1.9) * 0.04;
@@ -392,6 +397,8 @@ export function evaluateIntroState(elapsedRaw: number): IntroFrameState {
       media: t >= biteMedia,
     },
     shockwaveStepIndex,
+    flameIntensity,
+    isBreathingFire: flameIntensity > 0.08,
     cameraPos,
     lookAt,
   };
