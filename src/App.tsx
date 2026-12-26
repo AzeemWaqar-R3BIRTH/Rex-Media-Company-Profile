@@ -120,7 +120,7 @@ export default function App() {
       <section
         id="intro"
         aria-label="Rex Media Interactive 3D T-Rex Intro"
-        className="relative h-screen min-h-[620px] w-full overflow-hidden bg-[#011A19]"
+        className="relative h-[100dvh] min-h-[540px] max-h-[1080px] w-full overflow-hidden bg-[#011A19]"
       >
         <ThreeProfileCanvas
           introSkipped={introSkipped}

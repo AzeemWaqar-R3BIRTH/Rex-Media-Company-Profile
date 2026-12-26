@@ -1,4 +1,5 @@
-import { ArrowRight, Download, ExternalLink } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Download, ExternalLink, Maximize2, X } from 'lucide-react';
 import type { CaseStudyRecord } from '../data/caseStudies';
 import { CollectiveViewsShowcase } from './CollectiveViewsShowcase';
 import {
@@ -13,17 +14,25 @@ interface CaseStudiesViewProps {
   includeCollectiveViews?: boolean;
 }
 
+interface ZoomImageState {
+  url: string;
+  title: string;
+  alt: string;
+}
+
 function ContentPerformanceCard({
   study,
+  onInspectImage,
 }: {
   study: CaseStudyRecord;
+  onInspectImage: (img: ZoomImageState) => void;
 }) {
   const showcaseUrl = study.showcaseImageUrl || study.afterImageUrl;
 
   return (
     <article
       data-testid={`case-study-${study.id}`}
-      className="rounded-xl border border-[var(--color-rex-teal)]/35 bg-[var(--color-surface)] p-5 sm:p-6 shadow-xs"
+      className="rounded-xl border border-[var(--color-rex-teal)]/35 bg-[var(--color-surface)] p-4 sm:p-6 shadow-xs"
     >
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-hairline)] pb-4">
         <div>
@@ -50,10 +59,10 @@ function ContentPerformanceCard({
 
       </div>
 
-      {/* Clean profile/reels showcase + Download */}
+      {/* Clean profile/reels showcase + Download + Tap to Enlarge */}
       <div className="mt-5 flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <div className="flex items-baseline gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
             <span className="font-display text-sm font-semibold text-[var(--color-ink)]">
               {study.title}
             </span>
@@ -66,16 +75,25 @@ function ContentPerformanceCard({
               href={showcaseUrl}
               download={`${study.id}-showcase.jpg`}
               aria-label={`Download ${study.title} showcase image`}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap"
+              className="inline-flex min-h-[36px] items-center gap-1 px-1 text-xs font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap shrink-0"
             >
-              <Download className="h-3 w-3" aria-hidden="true" />
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Download</span>
             </a>
           )}
         </div>
 
-        <div
-          className="overflow-hidden rounded-md bg-[#0c1014] w-full"
+        <button
+          type="button"
+          onClick={() =>
+            onInspectImage({
+              url: showcaseUrl,
+              title: `${study.title} (${study.handle})`,
+              alt: `${study.title} ${study.handle} Instagram profile showcase`,
+            })
+          }
+          aria-label={`Zoom ${study.title} showcase image`}
+          className="group relative overflow-hidden rounded-md bg-[#0c1014] w-full text-left cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-rex-teal)]"
           style={{ aspectRatio: study.showcaseAspectRatio ?? '1390 / 942' }}
         >
           <img
@@ -84,7 +102,11 @@ function ContentPerformanceCard({
             referrerPolicy="no-referrer"
             className="block h-full w-full object-cover"
           />
-        </div>
+          <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+            <Maximize2 className="h-3 w-3" aria-hidden="true" />
+            <span>Tap to zoom</span>
+          </span>
+        </button>
       </div>
 
       {/* Spotlight Reels metrics row */}
@@ -237,8 +259,10 @@ function ContentPerformanceCard({
 
 function CaseStudyCard({
   study,
+  onInspectImage,
 }: {
   study: CaseStudyRecord;
+  onInspectImage: (img: ZoomImageState) => void;
 }) {
   const postsDelta = calculateStatDelta(
     study.beforeStats.posts,
@@ -283,7 +307,7 @@ function CaseStudyCard({
   return (
     <article
       data-testid={`case-study-${study.id}`}
-      className="rounded-xl border border-[var(--color-rex-teal)]/35 bg-[var(--color-surface)] p-5 sm:p-6 shadow-xs"
+      className="rounded-xl border border-[var(--color-rex-teal)]/35 bg-[var(--color-surface)] p-4 sm:p-6 shadow-xs"
     >
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-hairline)] pb-4">
         <div>
@@ -348,8 +372,8 @@ function CaseStudyCard({
       {/* Before and After Instagram comparison */}
       <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-2">
-            <div className="flex items-baseline gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
               <span className="font-display text-sm font-semibold text-[var(--color-ink)]">
                 {study.title}
               </span>
@@ -362,16 +386,25 @@ function CaseStudyCard({
                 href={study.beforeImageUrl}
                 download={`${study.id}-before.jpg`}
                 aria-label={`Download ${study.title} Before image`}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap"
+                className="inline-flex min-h-[36px] items-center gap-1 px-1 text-xs font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap shrink-0"
               >
-                <Download className="h-3 w-3" aria-hidden="true" />
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download</span>
               </a>
             )}
           </div>
 
-          <div
-            className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}
+          <button
+            type="button"
+            onClick={() =>
+              onInspectImage({
+                url: study.beforeImageUrl,
+                title: `${study.title} — ${study.beforeLabel ?? 'Before'}`,
+                alt: `${study.title} Instagram profile before ${study.beforeStats.posts} posts ${study.beforeStats.followers} followers${showFollowing ? ` ${study.beforeStats.following} following` : ''}`,
+              })
+            }
+            aria-label={`Zoom ${study.title} Before image`}
+            className={`group relative overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full text-left cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-rex-teal)]`}
           >
             <img
               src={study.beforeImageUrl}
@@ -379,12 +412,16 @@ function CaseStudyCard({
               referrerPolicy="no-referrer"
               className="block h-full w-full object-cover"
             />
-          </div>
+            <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+              <Maximize2 className="h-3 w-3" aria-hidden="true" />
+              <span>Zoom</span>
+            </span>
+          </button>
         </div>
 
         <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-2">
-            <div className="flex items-baseline gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
               <span className="font-display text-sm font-semibold text-[var(--color-ink)]">
                 {study.title}
               </span>
@@ -397,16 +434,25 @@ function CaseStudyCard({
                 href={study.afterImageUrl}
                 download={`${study.id}-after.jpg`}
                 aria-label={`Download ${study.title} After image`}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap"
+                className="inline-flex min-h-[36px] items-center gap-1 px-1 text-xs font-medium text-[var(--color-rex-teal)] hover:underline whitespace-nowrap shrink-0"
               >
-                <Download className="h-3 w-3" aria-hidden="true" />
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download</span>
               </a>
             )}
           </div>
 
-          <div
-            className={`overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full`}
+          <button
+            type="button"
+            onClick={() =>
+              onInspectImage({
+                url: study.afterImageUrl,
+                title: `${study.title} — ${study.afterLabel ?? 'After'}`,
+                alt: `${study.title} Instagram profile after ${study.afterStats.posts} posts ${study.afterStats.followers} followers${showFollowing ? ` ${study.afterStats.following} following` : ''}`,
+              })
+            }
+            aria-label={`Zoom ${study.title} After image`}
+            className={`group relative overflow-hidden ${study.servicesSummary ? 'rounded-md' : 'rounded-lg'} bg-[#0c1014] aspect-[1.49/1] w-full text-left cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-rex-teal)]`}
           >
             <img
               src={study.afterImageUrl}
@@ -414,7 +460,11 @@ function CaseStudyCard({
               referrerPolicy="no-referrer"
               className="block h-full w-full object-cover"
             />
-          </div>
+            <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+              <Maximize2 className="h-3 w-3" aria-hidden="true" />
+              <span>Zoom</span>
+            </span>
+          </button>
         </div>
       </div>
 
@@ -498,7 +548,19 @@ export function CaseStudiesView({
   onOpenCollectiveViewsSlide,
   includeCollectiveViews = false,
 }: CaseStudiesViewProps) {
+  const [zoomImage, setZoomImage] = useState<ZoomImageState | null>(null);
   const verifiedStudies = studies.filter((s) => isCaseStudyComplete(s));
+
+  useEffect(() => {
+    if (!zoomImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setZoomImage(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomImage]);
 
   return (
     <section aria-label="Instagram Case Studies" className="flex flex-col gap-7">
@@ -526,11 +588,13 @@ export function CaseStudiesView({
             <ContentPerformanceCard
               key={study.id}
               study={study}
+              onInspectImage={setZoomImage}
             />
           ) : (
             <CaseStudyCard
               key={study.id}
               study={study}
+              onInspectImage={setZoomImage}
             />
           )
         )}
@@ -538,6 +602,43 @@ export function CaseStudiesView({
 
       {includeCollectiveViews && onOpenCollectiveViewsSlide && (
         <CollectiveViewsShowcase onPreviewSlide={onOpenCollectiveViewsSlide} />
+      )}
+
+      {zoomImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomImage.title}
+          onClick={() => setZoomImage(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0c1014] text-[#F0EDE5] shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+              <p className="truncate font-display text-sm sm:text-base font-semibold">
+                {zoomImage.title}
+              </p>
+              <button
+                type="button"
+                onClick={() => setZoomImage(null)}
+                aria-label="Close zoomed screenshot"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer shrink-0"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="overflow-auto p-2 sm:p-4">
+              <img
+                src={zoomImage.url}
+                alt={zoomImage.alt}
+                referrerPolicy="no-referrer"
+                className="mx-auto max-h-[78dvh] w-auto max-w-full rounded-md object-contain"
+              />
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   COLLECTIVE_VIEWS_HEADLINE,
   COLLECTIVE_VIEWS_NDA_DISCLAIMER,
@@ -16,16 +16,21 @@ function TickerRow({
   items,
   durationSeconds,
   cardWidthClass,
+  paused,
 }: {
   items: CollectiveReelEntry[];
   durationSeconds: number;
   cardWidthClass: string;
+  paused: boolean;
 }) {
   if (items.length === 0) return null;
   const doubled = [...items, ...items];
 
   return (
-    <div className="marquee-wrapper relative w-full overflow-hidden py-1">
+    <div
+      data-paused={paused ? 'true' : 'false'}
+      className="marquee-wrapper relative w-full overflow-hidden py-1"
+    >
       <div
         className="animate-marquee-rtl flex gap-3"
         style={{ ['--marquee-duration' as string]: `${durationSeconds}s` }}
@@ -52,6 +57,8 @@ function TickerRow({
 }
 
 export function CollectiveViewsShowcase(_props: CollectiveViewsShowcaseProps = {}) {
+  const [paused, setPaused] = useState(false);
+
   const calc = useMemo(
     () => calculateCollectiveViews(REVIEWED_REEL_RECORDS),
     []
@@ -69,7 +76,7 @@ export function CollectiveViewsShowcase(_props: CollectiveViewsShowcaseProps = {
     <article
       data-testid="collective-views-showcase"
       aria-labelledby="collective-views-heading"
-      className="rounded-xl border border-[#004643]/25 bg-[#F0EDE5] p-5 sm:p-7 text-[#141918] shadow-xs"
+      className="rounded-xl border border-[#004643]/25 bg-[#F0EDE5] p-4 sm:p-7 text-[#141918] shadow-xs"
     >
       {/* Top editorial header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#004643]/15 pb-4">
@@ -96,7 +103,7 @@ export function CollectiveViewsShowcase(_props: CollectiveViewsShowcaseProps = {
             </p>
             <p
               data-testid="collective-views-total"
-              className="mt-2 font-mono text-4xl sm:text-[42px] font-bold tracking-tight tabular-nums leading-none text-[#F0EDE5]"
+              className="mt-2 font-mono text-[30px] min-[375px]:text-4xl sm:text-[42px] font-bold tracking-tight tabular-nums leading-none text-[#F0EDE5] break-words"
             >
               {calc.formattedTotal}
             </p>
@@ -116,35 +123,47 @@ export function CollectiveViewsShowcase(_props: CollectiveViewsShowcaseProps = {
           </div>
         </div>
 
-        {/* Continuous Right-to-Left View-Count Ticker Wall */}
+        {/* Continuous Right-to-Left View-Count Ticker Wall (tap or click to pause on touch devices) */}
         <div
           data-testid="collective-views-collage"
           aria-label="Verified View Count Snapshots Ticker"
-          className="flex flex-col gap-2.5 rounded-xl border border-[#004643]/20 bg-[#E6E1D6] p-3 sm:p-4 overflow-hidden"
+          onClick={() => setPaused((p) => !p)}
+          className="flex flex-col gap-2.5 rounded-xl border border-[#004643]/20 bg-[#E6E1D6] p-3 sm:p-4 overflow-hidden cursor-pointer select-none"
         >
-          <div className="flex items-center justify-between px-1 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
             <span className="font-semibold uppercase tracking-[0.1em] text-[#004643]">
               Verified View Count Snapshots
             </span>
-            <span className="text-[11px] text-[#48524F]">
-              Hover to pause
-            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPaused((p) => !p);
+              }}
+              aria-pressed={paused}
+              className="inline-flex min-h-[32px] items-center rounded-md border border-[#004643]/25 bg-[#F0EDE5] px-2.5 py-1 text-[11px] font-semibold text-[#004643] cursor-pointer hover:bg-white"
+            >
+              {paused ? 'Resume Ticker' : 'Pause Ticker'}
+            </button>
           </div>
 
           <TickerRow
             items={row1}
             durationSeconds={42}
-            cardWidthClass="w-[155px] sm:w-[175px]"
+            cardWidthClass="w-[140px] sm:w-[175px]"
+            paused={paused}
           />
           <TickerRow
             items={row2}
             durationSeconds={50}
-            cardWidthClass="w-[165px] sm:w-[190px]"
+            cardWidthClass="w-[152px] sm:w-[190px]"
+            paused={paused}
           />
           <TickerRow
             items={row3}
             durationSeconds={58}
-            cardWidthClass="w-[180px] sm:w-[215px]"
+            cardWidthClass="w-[164px] sm:w-[215px]"
+            paused={paused}
           />
         </div>
       </div>

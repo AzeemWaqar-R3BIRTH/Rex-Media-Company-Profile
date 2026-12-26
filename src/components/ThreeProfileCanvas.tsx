@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   INTRO_TOTAL_DURATION,
+  computeResponsiveCameraFov,
+  computeResponsiveDistanceScale,
   evaluateIntroState,
   type IntroPhase,
 } from '../three/introChoreography';
@@ -33,6 +35,19 @@ function detectSoftwareWebGL(gl: WebGLRenderingContext | WebGL2RenderingContext)
   }
 }
 
+function scaleCameraFromLookAt(
+  cameraPos: [number, number, number],
+  lookAt: [number, number, number],
+  distanceScale: number
+): [number, number, number] {
+  if (distanceScale === 1) return cameraPos;
+  return [
+    lookAt[0] + (cameraPos[0] - lookAt[0]) * distanceScale,
+    lookAt[1] + (cameraPos[1] - lookAt[1]) * distanceScale,
+    lookAt[2] + (cameraPos[2] - lookAt[2]) * distanceScale,
+  ];
+}
+
 export function ThreeProfileCanvas({
   introSkipped,
   introRunId,
@@ -41,6 +56,7 @@ export function ThreeProfileCanvas({
 }: ThreeProfileCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const introSkippedRef = useRef<boolean>(introSkipped);
+  const [webglFallback, setWebglFallback] = useState(false);
 
   const callbacksRef = useRef({
     onIntroPhaseChange,
@@ -66,21 +82,41 @@ export function ThreeProfileCanvas({
     const container = mountRef.current;
     if (!container) return;
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const probeCanvas = document.createElement('canvas');
+    const probeGl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+    if (!probeGl) {
+      setWebglFallback(true);
+      callbacksRef.current.onIntroPhaseChange?.('interactive');
+      callbacksRef.current.onIntroComplete?.();
+      return;
+    }
+
     let disposed = false;
     let isHeroVisible = true;
     let isPausedOffscreen = false;
     let frameHandle: number | ReturnType<typeof setTimeout> = 0;
     let syncTimer: ReturnType<typeof setTimeout> | null = null;
+    const isSoftwareGl = detectSoftwareWebGL(probeGl);
 
-    const probeCanvas = document.createElement('canvas');
-    const probeGl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
-    const isSoftwareGl = probeGl ? detectSoftwareWebGL(probeGl) : false;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: 'high-performance',
+        alpha: false,
+      });
+    } catch {
+      setWebglFallback(true);
+      callbacksRef.current.onIntroPhaseChange?.('interactive');
+      callbacksRef.current.onIntroComplete?.();
+      return;
+    }
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      powerPreference: 'high-performance',
-      alpha: false,
-    });
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
@@ -93,9 +129,12 @@ export function ThreeProfileCanvas({
 
     container.appendChild(renderer.domElement);
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
+    const width = Math.max(1, container.clientWidth || window.innerWidth);
+    const height = Math.max(1, container.clientHeight || window.innerHeight);
     renderer.setSize(width, height, false);
+
+    let aspect = width / height;
+    let distanceScale = computeResponsiveDistanceScale(aspect);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x011a19);
@@ -107,9 +146,20 @@ export function ThreeProfileCanvas({
     scene.environment = envRT.texture;
     roomEnv.dispose();
 
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 90);
-    const initialIntro = evaluateIntroState(introSkippedRef.current ? INTRO_TOTAL_DURATION : 0);
-    camera.position.set(...initialIntro.cameraPos);
+    const startSettled = introSkippedRef.current || prefersReducedMotion;
+    const camera = new THREE.PerspectiveCamera(
+      computeResponsiveCameraFov(aspect),
+      aspect,
+      0.1,
+      90
+    );
+    const initialIntro = evaluateIntroState(startSettled ? INTRO_TOTAL_DURATION : 0);
+    const initialScaledCam = scaleCameraFromLookAt(
+      initialIntro.cameraPos,
+      initialIntro.lookAt,
+      distanceScale
+    );
+    camera.position.set(...initialScaledCam);
 
     const orbit = new OrbitControls(camera, renderer.domElement);
     orbit.target.set(...initialIntro.lookAt);
@@ -117,10 +167,14 @@ export function ThreeProfileCanvas({
     orbit.dampingFactor = 0.07;
     orbit.enablePan = false;
     orbit.enableZoom = false;
-    orbit.minDistance = 5.4;
-    orbit.maxDistance = 18.0;
+    orbit.minDistance = 5.4 * distanceScale;
+    orbit.maxDistance = 18.0 * distanceScale;
     orbit.minPolarAngle = 0.25;
     orbit.maxPolarAngle = Math.PI * 0.465;
+
+    // Allow vertical touch swipes on phones/tablets to scroll the page smoothly
+    // while horizontal touch drags orbit the 3D scene.
+    renderer.domElement.style.touchAction = 'pan-y';
 
     const hemiLight = new THREE.HemisphereLight(0xd9efec, 0x032422, 0.85);
     scene.add(hemiLight);
@@ -156,30 +210,40 @@ export function ThreeProfileCanvas({
     const crumbs = createCrumbBurstSystem(96);
     scene.add(crumbs.mesh);
 
-    let introElapsed = introSkippedRef.current ? INTRO_TOTAL_DURATION : 0;
-    let introFinishedNotified = introSkippedRef.current;
+    let introElapsed = startSettled ? INTRO_TOTAL_DURATION : 0;
+    let introFinishedNotified = startSettled;
     let lastPhase: IntroPhase = initialIntro.phase;
     let lastStepIndex = -1;
     let burstFired = {
-      r: introSkippedRef.current,
-      e: introSkippedRef.current,
-      x: introSkippedRef.current,
-      media: introSkippedRef.current,
+      r: startSettled,
+      e: startSettled,
+      x: startSettled,
+      media: startSettled,
     };
 
+    if (startSettled) {
+      callbacksRef.current.onIntroPhaseChange?.('interactive');
+      callbacksRef.current.onIntroComplete?.();
+    }
+
     resetIntroRef.current = () => {
-      introElapsed = 0;
-      introFinishedNotified = false;
-      lastPhase = 'walk-in';
+      introElapsed = prefersReducedMotion ? INTRO_TOTAL_DURATION : 0;
+      introFinishedNotified = prefersReducedMotion;
+      lastPhase = prefersReducedMotion ? 'interactive' : 'walk-in';
       lastStepIndex = -1;
-      burstFired = { r: false, e: false, x: false, media: false };
+      burstFired = {
+        r: prefersReducedMotion,
+        e: prefersReducedMotion,
+        x: prefersReducedMotion,
+        media: prefersReducedMotion,
+      };
       crumbs.reset();
       monument.letterR.scale.setScalar(1);
       monument.letterE.scale.setScalar(1);
       monument.letterX.scale.setScalar(1);
       monument.mediaGroup.scale.setScalar(1);
-      monument.root.visible = true;
-      callbacksRef.current.onIntroPhaseChange?.('walk-in');
+      monument.root.visible = !prefersReducedMotion;
+      callbacksRef.current.onIntroPhaseChange?.(lastPhase);
     };
 
     const ro = new ResizeObserver((entries) => {
@@ -187,8 +251,26 @@ export function ThreeProfileCanvas({
       if (!entry || disposed) return;
       const w = Math.max(1, entry.contentRect.width);
       const h = Math.max(1, entry.contentRect.height);
-      camera.aspect = w / h;
+      const nextAspect = w / h;
+      const prevDistanceScale = distanceScale;
+      aspect = nextAspect;
+      distanceScale = computeResponsiveDistanceScale(nextAspect);
+
+      camera.aspect = nextAspect;
+      camera.fov = computeResponsiveCameraFov(nextAspect);
       camera.updateProjectionMatrix();
+      orbit.minDistance = 5.4 * distanceScale;
+      orbit.maxDistance = 18.0 * distanceScale;
+
+      if (
+        introFinishedNotified &&
+        Math.abs(distanceScale - prevDistanceScale) > 0.001
+      ) {
+        const ratio = distanceScale / prevDistanceScale;
+        const offset = camera.position.clone().sub(orbit.target).multiplyScalar(ratio);
+        camera.position.copy(orbit.target).add(offset);
+      }
+
       renderer.setSize(w, h, false);
     });
     ro.observe(container);
@@ -197,8 +279,13 @@ export function ThreeProfileCanvas({
       e.preventDefault();
       if (typeof frameHandle === 'number') cancelAnimationFrame(frameHandle);
       if (syncTimer) clearTimeout(syncTimer);
+      setWebglFallback(true);
+    };
+    const onContextRestored = () => {
+      setWebglFallback(false);
     };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
     const afterDraw = (next: () => void) => {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -248,7 +335,7 @@ export function ThreeProfileCanvas({
       const rawDelta = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      if (introSkippedRef.current && introElapsed < INTRO_TOTAL_DURATION) {
+      if ((introSkippedRef.current || prefersReducedMotion) && introElapsed < INTRO_TOTAL_DURATION) {
         introElapsed = INTRO_TOTAL_DURATION;
         burstFired = { r: true, e: true, x: true, media: true };
       } else {
@@ -256,6 +343,11 @@ export function ThreeProfileCanvas({
       }
 
       const introState = evaluateIntroState(introElapsed);
+      const scaledCamPos = scaleCameraFromLookAt(
+        introState.cameraPos,
+        introState.lookAt,
+        distanceScale
+      );
 
       if (introState.phase !== lastPhase) {
         lastPhase = introState.phase;
@@ -264,7 +356,7 @@ export function ThreeProfileCanvas({
 
       if (introState.phase === 'interactive' && !introFinishedNotified) {
         introFinishedNotified = true;
-        camera.position.set(...introState.cameraPos);
+        camera.position.set(...scaledCamPos);
         orbit.target.set(...introState.lookAt);
         callbacksRef.current.onIntroComplete?.();
       }
@@ -308,7 +400,7 @@ export function ThreeProfileCanvas({
 
       if (introState.phase !== 'interactive') {
         orbit.enabled = false;
-        camera.position.set(...introState.cameraPos);
+        camera.position.set(...scaledCamPos);
         orbit.target.set(...introState.lookAt);
         camera.lookAt(orbit.target);
       } else {
@@ -359,6 +451,7 @@ export function ThreeProfileCanvas({
       ro.disconnect();
       orbit.dispose();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       stage.dispose();
       trex.dispose();
       monument.dispose();
@@ -376,7 +469,32 @@ export function ThreeProfileCanvas({
     <div
       ref={mountRef}
       data-testid="three-profile-canvas"
-      className="absolute inset-0 z-0 h-full w-full overflow-hidden bg-[#011A19]"
-    />
+      className="absolute inset-0 z-0 h-full w-full overflow-hidden bg-[#011A19] touch-pan-y"
+    >
+      {webglFallback && (
+        <div
+          aria-label="Rex Media Studio Mascot"
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center bg-radial from-[#074B47] via-[#022422] to-[#011A19]"
+        >
+          <svg
+            width="180"
+            height="152"
+            viewBox="0 0 64 54"
+            fill="none"
+            aria-hidden="true"
+            className="w-36 sm:w-44 h-auto drop-shadow-2xl"
+          >
+            <polygon
+              points="8,14 14,4 16,18 28,22 39,10 56,10 59,23 47,23 55,29 50,33 41,28 36,36 28,46 18,40 16,52 10,32 2,22"
+              fill="#F0EDE5"
+            />
+            <polygon points="37,33 44,38 42,41 35,36" fill="#B8D6D3" />
+          </svg>
+          <p className="mt-5 font-display text-3xl sm:text-5xl font-bold tracking-[0.14em] text-[#F0EDE5]">
+            REX MEDIA
+          </p>
+        </div>
+      )}
+    </div>
   );
 }

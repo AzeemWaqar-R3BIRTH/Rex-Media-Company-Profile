@@ -153,6 +153,32 @@ export function shouldAutoSkipIntro(search: string): boolean {
   return val === '1' || val === 'true';
 }
 
+/**
+ * Adapts vertical FOV for narrow portrait screens (phones/foldables) while
+ * keeping desktop/landscape framing locked at baseFov (44 deg).
+ */
+export function computeResponsiveCameraFov(aspect: number, baseFov = 44): number {
+  const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1.6;
+  if (safeAspect >= 1.15) {
+    return baseFov;
+  }
+  const t = clamp01((1.15 - safeAspect) / (1.15 - 0.42));
+  return Math.round((baseFov + t * 22) * 10) / 10;
+}
+
+/**
+ * Gently pulls the camera back on narrow portrait viewports so the full
+ * T-Rex walk-in and REX MEDIA wordmark never clip at left/right edges.
+ */
+export function computeResponsiveDistanceScale(aspect: number): number {
+  const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1.6;
+  if (safeAspect >= 1.1) {
+    return 1;
+  }
+  const t = clamp01((1.1 - safeAspect) / (1.1 - 0.42));
+  return Math.round((1 + t * 0.56) * 1000) / 1000;
+}
+
 function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
 }

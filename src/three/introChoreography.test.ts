@@ -3,6 +3,8 @@ import test from 'node:test';
 import {
   INTRO_TOTAL_DURATION,
   STATION_PRESETS,
+  computeResponsiveCameraFov,
+  computeResponsiveDistanceScale,
   evaluateIntroState,
   getStationPreset,
   shouldAutoSkipIntro,
@@ -68,4 +70,13 @@ test('all 7 exhibition stations have distinct presets and fallback works', () =>
   assert.equal(ids.size, 7);
   assert.equal(getStationPreset('case-studies').code, '04');
   assert.equal(getStationPreset('overview').id, 'overview');
+});
+
+test('responsive camera helpers keep desktop fixed and expand portrait framing', () => {
+  assert.equal(computeResponsiveCameraFov(16 / 9), 44);
+  assert.equal(computeResponsiveDistanceScale(16 / 9), 1);
+
+  const mobileAspect = 375 / 812;
+  assert.ok(computeResponsiveCameraFov(mobileAspect) > 58);
+  assert.ok(computeResponsiveDistanceScale(mobileAspect) > 1.3);
 });

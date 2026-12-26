@@ -116,21 +116,21 @@ export function CompanyProfileFlow({
       data-testid="company-profile-flow"
       className="relative z-10 bg-[#F6F5F2] text-[#141918]"
     >
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-4 py-14 sm:gap-20 sm:px-6 sm:py-20 lg:px-8">
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-12 px-4 py-12 sm:gap-20 sm:px-6 sm:py-20 lg:px-8">
         {/* Section 00: Overview */}
         <section
           id="overview"
           aria-labelledby="overview-heading"
-          className="scroll-mt-24"
+          className="scroll-mt-20"
         >
-          <div className="grid grid-cols-1 gap-7 rounded-2xl bg-[#004643] p-6 text-[#F0EDE5] shadow-sm sm:p-9 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+          <div className="grid grid-cols-1 gap-7 rounded-2xl bg-[#004643] p-5 text-[#F0EDE5] shadow-sm sm:p-9 lg:grid-cols-[1.15fr_1fr] lg:items-center">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8D6D3]">
                 Full Service Creative and Growth Agency
               </p>
               <h1
                 id="overview-heading"
-                className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-[42px] lg:leading-[1.12]"
+                className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-[42px] lg:leading-[1.12] text-balance"
               >
                 Rex Media Company Profile
               </h1>
@@ -138,28 +138,28 @@ export function CompanyProfileFlow({
                 Working with an international client roster across automotive, luxury real estate, horology, hospitality, and personal branding. Over 70,344,400+ verified views generated across client productions between 2024 and 2025.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => onScrollToSection('services')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F0EDE5] px-4 py-2.5 text-xs font-semibold text-[#004643] cursor-pointer transition-colors hover:bg-white"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#F0EDE5] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#004643] cursor-pointer transition-colors hover:bg-white active:scale-[0.98]"
                 >
                   <span>Watch 11 Client Reels</span>
-                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onScrollToSection('case-studies')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#F0EDE5]/35 px-4 py-2.5 text-xs font-semibold text-[#F0EDE5] cursor-pointer transition-colors hover:bg-[#0C5451]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#F0EDE5]/35 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#F0EDE5] cursor-pointer transition-colors hover:bg-[#0C5451] active:scale-[0.98]"
                 >
                   <span>View Case Studies</span>
                 </button>
                 <button
                   type="button"
                   onClick={onDownloadPdf}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#F0EDE5]/35 px-4 py-2.5 text-xs font-semibold text-[#F0EDE5] cursor-pointer transition-colors hover:bg-[#0C5451]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#F0EDE5]/35 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#F0EDE5] cursor-pointer transition-colors hover:bg-[#0C5451] active:scale-[0.98]"
                 >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Download PDF</span>
                 </button>
               </div>
@@ -194,7 +194,7 @@ export function CompanyProfileFlow({
         <section
           id="services"
           aria-labelledby="services-heading"
-          className="scroll-mt-24 flex flex-col gap-7"
+          className="scroll-mt-20 flex flex-col gap-7"
         >
           <div className="border-b border-[#E2DFD9] pb-4">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#004643]">
@@ -202,7 +202,7 @@ export function CompanyProfileFlow({
             </p>
             <h2
               id="services-heading"
-              className="mt-1 font-display text-2xl font-bold tracking-tight text-[#141918] sm:text-3xl"
+              className="mt-1 font-display text-2xl font-bold tracking-tight text-[#141918] sm:text-3xl text-balance"
             >
               Our Services and Clickable Reel Showcase
             </h2>
@@ -213,7 +213,7 @@ export function CompanyProfileFlow({
             {servicesList.map((service) => (
               <div
                 key={service}
-                className="rounded-xl border border-[#004643]/20 bg-[#FAF8F2] px-4 py-3.5 text-center text-sm font-semibold text-[#004643]"
+                className="flex min-h-[56px] items-center justify-center rounded-xl border border-[#004643]/20 bg-[#FAF8F2] px-3 py-3 text-center text-xs sm:text-sm font-semibold text-[#004643]"
               >
                 {service}
               </div>
@@ -221,7 +221,7 @@ export function CompanyProfileFlow({
           </div>
 
           {/* Featured Production Reels */}
-          <div className="rounded-xl border border-[#E2DFD9] bg-[#F0EDE5] p-5 sm:p-6">
+          <div className="rounded-xl border border-[#E2DFD9] bg-[#F0EDE5] p-4 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-lg font-bold text-[#004643]">
@@ -236,7 +236,7 @@ export function CompanyProfileFlow({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {page3Reels.map(({ slot, item }) => (
                 <a
                   key={slot.slotIndex}
@@ -268,7 +268,7 @@ export function CompanyProfileFlow({
           </div>
 
           {/* Data Driven Creativity Productions */}
-          <div className="rounded-xl border border-[#E2DFD9] bg-[#F0EDE5] p-5 sm:p-6">
+          <div className="rounded-xl border border-[#E2DFD9] bg-[#F0EDE5] p-4 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-lg font-bold text-[#004643]">
@@ -319,7 +319,7 @@ export function CompanyProfileFlow({
         <section
           id="craft"
           aria-labelledby="craft-heading"
-          className="scroll-mt-24 flex flex-col gap-6"
+          className="scroll-mt-20 flex flex-col gap-6"
         >
           <div className="border-b border-[#E2DFD9] pb-4">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#004643]">
@@ -359,7 +359,7 @@ export function CompanyProfileFlow({
         <section
           id="brands"
           aria-labelledby="brands-heading"
-          className="scroll-mt-24 flex flex-col gap-6"
+          className="scroll-mt-20 flex flex-col gap-6"
         >
           <div className="border-b border-[#E2DFD9] pb-4">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#004643]">
@@ -383,12 +383,12 @@ export function CompanyProfileFlow({
         </section>
 
         {/* Section 04: Verified Client Case Studies */}
-        <div id="case-studies" className="scroll-mt-24">
+        <div id="case-studies" className="scroll-mt-20">
           <CaseStudiesView studies={caseStudies} includeCollectiveViews={false} />
         </div>
 
         {/* Section 05: 70.3M+ Collective Views Marquee Showcase */}
-        <section id="views" aria-label="Collective Reach Showcase" className="scroll-mt-24">
+        <section id="views" aria-label="Collective Reach Showcase" className="scroll-mt-20">
           <CollectiveViewsShowcase />
         </section>
 
@@ -396,15 +396,15 @@ export function CompanyProfileFlow({
         <section
           id="contact"
           aria-labelledby="contact-heading"
-          className="scroll-mt-24 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-center"
+          className="scroll-mt-20 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-center"
         >
-          <div className="rounded-xl bg-[#004643] p-6 text-[#F0EDE5] sm:p-8">
+          <div className="rounded-xl bg-[#004643] p-5 text-[#F0EDE5] sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B8D6D3]">
               Section 06 Connect With Us
             </p>
             <h2
               id="contact-heading"
-              className="mt-2 font-display text-3xl font-bold tracking-tight"
+              className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-balance"
             >
               Let Us Build Something Iconic
             </h2>
@@ -417,24 +417,24 @@ export function CompanyProfileFlow({
                 href={CONTACT_PAGE_CONFIG.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-xl border border-[#F0EDE5]/20 bg-[#032D2B] px-4 py-3 text-sm font-medium text-[#F0EDE5] transition-colors hover:bg-[#0C5451]"
+                className="flex min-h-[48px] items-center justify-between gap-3 rounded-xl border border-[#F0EDE5]/20 bg-[#032D2B] px-4 py-3 text-sm font-medium text-[#F0EDE5] transition-colors hover:bg-[#0C5451]"
               >
-                <span className="inline-flex items-center gap-2.5">
-                  <Instagram className="h-4 w-4 text-[#B8D6D3]" aria-hidden="true" />
-                  <span>{CONTACT_PAGE_CONFIG.handle}</span>
+                <span className="inline-flex min-w-0 items-center gap-2.5">
+                  <Instagram className="h-4 w-4 shrink-0 text-[#B8D6D3]" aria-hidden="true" />
+                  <span className="truncate">{CONTACT_PAGE_CONFIG.handle}</span>
                 </span>
-                <ExternalLink className="h-4 w-4 text-[#B8D6D3]" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4 shrink-0 text-[#B8D6D3]" aria-hidden="true" />
               </a>
 
               <a
                 href={CONTACT_PAGE_CONFIG.mailtoUrl}
-                className="flex items-center justify-between rounded-xl border border-[#F0EDE5]/20 bg-[#032D2B] px-4 py-3 text-sm font-medium text-[#F0EDE5] transition-colors hover:bg-[#0C5451]"
+                className="flex min-h-[48px] items-center justify-between gap-3 rounded-xl border border-[#F0EDE5]/20 bg-[#032D2B] px-4 py-3 text-sm font-medium text-[#F0EDE5] transition-colors hover:bg-[#0C5451]"
               >
-                <span className="inline-flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 text-[#B8D6D3]" aria-hidden="true" />
-                  <span>{CONTACT_PAGE_CONFIG.email}</span>
+                <span className="inline-flex min-w-0 items-center gap-2.5">
+                  <Mail className="h-4 w-4 shrink-0 text-[#B8D6D3]" aria-hidden="true" />
+                  <span className="truncate">{CONTACT_PAGE_CONFIG.email}</span>
                 </span>
-                <ExternalLink className="h-4 w-4 text-[#B8D6D3]" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4 shrink-0 text-[#B8D6D3]" aria-hidden="true" />
               </a>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -442,17 +442,17 @@ export function CompanyProfileFlow({
                   href={CONTACT_PAGE_CONFIG.phoneWhatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-xl bg-[#F0EDE5] px-4 py-3 text-sm font-semibold text-[#004643] transition-colors hover:bg-white"
+                  className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#F0EDE5] px-4 py-3 text-sm font-semibold text-[#004643] transition-colors hover:bg-white"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>WhatsApp</span>
                 </a>
                 <a
                   href={CONTACT_PAGE_CONFIG.phoneTelUrl}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-[#F0EDE5]/30 px-4 py-3 text-sm font-semibold text-[#F0EDE5] transition-colors hover:bg-[#0C5451]"
+                  className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#F0EDE5]/30 px-4 py-3 text-sm font-semibold text-[#F0EDE5] transition-colors hover:bg-[#0C5451]"
                 >
-                  <Phone className="h-4 w-4" aria-hidden="true" />
-                  <span>{CONTACT_PAGE_CONFIG.phoneDisplay}</span>
+                  <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="tabular-nums">{CONTACT_PAGE_CONFIG.phoneDisplay}</span>
                 </a>
               </div>
             </div>

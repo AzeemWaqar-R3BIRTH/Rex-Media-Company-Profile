@@ -25,6 +25,7 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scroll-padding-top: 76px;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -80,7 +81,8 @@
   will-change: transform;
 }
 
-.marquee-wrapper:hover .animate-marquee-rtl {
+.marquee-wrapper:hover .animate-marquee-rtl,
+.marquee-wrapper[data-paused="true"] .animate-marquee-rtl {
   animation-play-state: paused;
 }
 
